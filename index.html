@@ -233,6 +233,11 @@ h1 .govuk-label{font-size:inherit;line-height:inherit;margin:0}
 .govuk-radios__input:checked + .govuk-radios__label::after{opacity:1}
 .govuk-radios__input:focus + .govuk-radios__label::before{border-width:4px;outline:3px solid transparent;outline-offset:1px;box-shadow:0 0 0 4px var(--focus)}
 
+/* Header logo is a link: keep it white when visited (the template's
+   a:visited rule otherwise turns it purple). */
+.govuk-header__homepage-link,.govuk-header__homepage-link:visited{color:var(--white)}
+.govuk-header__homepage-link:focus{color:var(--focus-text)}
+
 /* =====================================================================
    AS1 LEGAL FORM
    Reproduces the HM Land Registry form layout: header, preamble,
