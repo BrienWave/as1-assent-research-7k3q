@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Apply to transfer property to a beneficiary – GOV.UK</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+/* --- Palette. Values taken from govuk-frontend 6.0.0 (the GOV.UK
+       rebrand), read from its compiled custom properties rather than
+       guessed. GDS Transport is licence-restricted off gov.uk, so Inter
+       stands in for it, as in every prototype here. --- */
+:root{--black:#0b0c0c;--white:#fff;--blue:#1d70b8;--link:#1a65a6;--link-hover:#0f385c;--dark-blue:#0f385c;--green:#0f7a52;--green-hover:#0b5c3e;--green-shade:#083d29;--yellow:#fd0;--light-yellow:#fff7bf;--light-grey:#f4f8fb;--mid-grey:#cecece;--dark-grey:#484949;--red:#ca3535;--red-shade:#651b1b;--purple:#54319f;--focus:#fd0;--focus-text:#0b0c0c}
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:"GDS Transport","Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--black);background:var(--white);margin:0;padding:0;line-height:1.5;font-size:19px}
+
+/* --- Header --- */
+.govuk-header{background:var(--blue);color:var(--white);padding:10px 0}
+.govuk-header__container{max-width:960px;margin:0 auto;padding:0 15px;display:flex;align-items:center;gap:10px}
+.govuk-header__homepage-link{display:inline-flex;align-items:center;color:var(--white);text-decoration:none}
+.govuk-header__homepage-link:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.govuk-header__logotype{height:30px;width:162px;fill:currentcolor}
+.govuk-header__signout{margin-left:auto;font-size:19px;font-weight:700;color:var(--white);text-decoration:none;cursor:pointer}
+.govuk-header__signout:hover{text-decoration:underline}
+.service-nav{border-bottom:1px solid var(--mid-grey);background:var(--white);padding:12px 0}
+.service-nav__wrapper{max-width:960px;margin:0 auto;padding:0 15px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.service-nav__name{font-weight:700;font-size:19px;color:var(--black);text-decoration:none}
+.govuk-phase-banner{border-bottom:1px solid var(--mid-grey);padding:10px 0}
+.govuk-phase-banner__wrapper{max-width:960px;margin:0 auto;padding:0 15px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.govuk-phase-banner__tag{display:inline-block;background:var(--blue);color:var(--white);font-weight:700;font-size:14px;padding:2px 8px;text-transform:uppercase;letter-spacing:1px}
+.phase-actions{margin-left:auto;display:flex;gap:15px;align-items:center}
+.phase-actions a{font-size:16px;cursor:pointer}
+.prototype-warning{background:var(--light-yellow);border:4px solid var(--yellow);padding:15px 20px;margin-bottom:30px;font-size:16px;line-height:1.5}
+.prototype-warning strong{display:block;margin-bottom:4px}
+.govuk-width-container{max-width:960px;margin:0 auto;padding:0 15px}
+.govuk-main-wrapper{padding:30px 0 60px}
+.govuk-skip-link{position:absolute;left:-9999px;top:0;background:var(--yellow);color:var(--black);padding:10px 15px;font-weight:700;z-index:10}
+.govuk-skip-link:focus{left:0}
+
+/* --- Typography --- */
+h1,.govuk-heading-xl{font-size:48px;line-height:1.04;font-weight:700;margin:0 0 30px}
+h2,.govuk-heading-l{font-size:36px;line-height:1.11;font-weight:700;margin:30px 0 20px}
+h3,.govuk-heading-m{font-size:24px;line-height:1.25;font-weight:700;margin:20px 0 15px}
+h4,.govuk-heading-s{font-size:19px;line-height:1.3;font-weight:700;margin:15px 0 10px}
+p,.govuk-body{font-size:19px;margin:0 0 20px}
+.govuk-body-s{font-size:16px}
+.govuk-body-l{font-size:24px;line-height:1.25;margin:0 0 20px}
+.govuk-caption{font-size:24px;color:var(--dark-grey);display:block;margin-bottom:5px}
+a{color:var(--link)}a:hover{color:var(--link-hover)}
+a:visited{color:var(--purple)}
+a:focus{outline:3px solid var(--focus);background:var(--focus);color:var(--focus-text);text-decoration:none}
+.govuk-list{margin:0 0 20px;padding:0;list-style:none}
+.govuk-list>li{margin-bottom:5px}
+.govuk-list--bullet{list-style:disc;padding-left:20px}
+.govuk-list--number{list-style:decimal;padding-left:20px}
+.govuk-visually-hidden{position:absolute!important;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;white-space:nowrap}
+hr.govuk-section-break{border:none;border-bottom:1px solid var(--mid-grey);margin:30px 0}
+.govuk-back-link{display:inline-block;margin-bottom:15px;font-size:16px;color:var(--black);text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit;padding:0}
+.govuk-back-link::before{content:"\25c2 "}
+
+/* --- Buttons --- */
+.govuk-button{display:inline-block;padding:8px 20px;font-size:19px;font-weight:700;color:var(--white);background:var(--green);border:none;border-radius:0;border-bottom:2px solid var(--green-shade);cursor:pointer;text-decoration:none;line-height:1.2;-webkit-appearance:none;font-family:inherit}
+.govuk-button:hover{background:var(--green-hover);color:var(--white)}
+.govuk-button:focus{outline:3px solid var(--focus);outline-offset:0}
+.govuk-button--start{font-size:24px;padding:12px 30px}
+.govuk-button--start::after{content:" \2192"}
+.govuk-button--secondary{background:#f3f3f3;color:var(--black);border-bottom-color:#858686}
+.govuk-button--secondary:hover{background:#dbdad9;color:var(--black)}
+.govuk-button--warning{background:var(--red);border-bottom-color:var(--red-shade)}
+.govuk-button--warning:hover{background:#a82b2b}
+.govuk-button-group{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.button-row{display:flex;gap:15px;flex-wrap:wrap;margin-top:20px}
+
+/* --- Forms --- */
+.govuk-form-group{margin-bottom:30px}
+.govuk-fieldset__legend{font-weight:700;font-size:19px;margin-bottom:10px;display:block}
+.govuk-fieldset__legend--l{font-size:36px;line-height:1.11;margin-bottom:20px}
+.govuk-fieldset__legend--xl{font-size:48px;line-height:1.04;margin-bottom:25px}
+.govuk-fieldset__heading{font-size:inherit;line-height:inherit;font-weight:inherit;margin:0}
+.govuk-radios__item,.govuk-checkboxes__item{display:flex;align-items:flex-start;margin-bottom:15px;gap:12px}
+.govuk-radios__input,.govuk-checkboxes__input{width:44px;height:44px;min-width:44px;margin:0;cursor:pointer;accent-color:var(--black)}
+.govuk-radios__label,.govuk-checkboxes__label{font-size:19px;padding-top:10px;cursor:pointer}
+.govuk-radios__hint,.govuk-checkboxes__hint{font-size:16px;color:var(--dark-grey);margin-top:2px;display:block}
+.govuk-radios__conditional{margin:0 0 15px 22px;padding:15px 0 0 20px;border-left:4px solid var(--mid-grey)}
+.govuk-radios__divider,.govuk-checkboxes__divider{font-size:19px;margin:0 0 15px;color:var(--black)}
+.govuk-label{display:block;font-weight:700;margin-bottom:5px}
+.govuk-hint{font-size:16px;color:var(--dark-grey);margin-bottom:10px;display:block}
+.govuk-input{font-family:inherit;font-size:19px;padding:5px 10px;border:2px solid var(--black);width:100%;max-width:400px}
+.govuk-input:focus,.govuk-select:focus,.govuk-textarea:focus{outline:3px solid var(--focus);outline-offset:0}
+.govuk-input--width-2{max-width:65px}.govuk-input--width-4{max-width:100px}.govuk-input--width-10{max-width:250px}.govuk-input--width-20{max-width:400px}
+.govuk-textarea{font-family:inherit;font-size:19px;padding:5px 10px;border:2px solid var(--black);width:100%;min-height:120px}
+.govuk-select{font-family:inherit;font-size:19px;padding:5px 10px;border:2px solid var(--black);max-width:400px;background:var(--white)}
+.govuk-character-count__message{font-size:16px;color:var(--dark-grey);margin-top:5px}
+.govuk-character-count__message--over{color:var(--red);font-weight:700}
+.govuk-file-upload{font-family:inherit;font-size:19px;padding:5px 0;max-width:400px}
+.govuk-date-input{display:flex;gap:20px;flex-wrap:wrap}
+.govuk-date-input__item{flex:0 0 auto}
+.govuk-date-input__label{display:block;font-weight:700;margin-bottom:5px;font-size:19px}
+
+/* --- Summary list / table / task list --- */
+.govuk-summary-list{border-top:1px solid var(--mid-grey);margin:0 0 30px}
+.govuk-summary-list__row{display:flex;border-bottom:1px solid var(--mid-grey);padding:12px 0;gap:15px}
+.govuk-summary-list__key{flex:0 0 32%;font-weight:700}
+.govuk-summary-list__value{flex:1}
+.govuk-summary-list__actions{flex:0 0 80px;text-align:right}
+@media(max-width:640px){.govuk-summary-list__row{flex-direction:column;gap:4px}.govuk-summary-list__key{flex:auto}.govuk-summary-list__actions{text-align:left}}
+.govuk-table{width:100%;border-collapse:collapse;margin-bottom:30px}
+.govuk-table th{text-align:left;font-weight:700;padding:10px 15px 10px 0;border-bottom:2px solid var(--black)}
+.govuk-table td{padding:10px 15px 10px 0;border-bottom:1px solid var(--mid-grey);vertical-align:top}
+.govuk-task-list{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid var(--mid-grey)}
+.govuk-task-list__item{display:flex;gap:15px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--mid-grey)}
+.govuk-task-list__name-and-hint{flex:1}
+.govuk-task-list__hint{font-size:16px;color:var(--dark-grey);margin-top:2px}
+.govuk-task-list__status{flex:0 0 auto;text-align:right;padding-top:2px}
+
+/* --- Tags / panels / content --- */
+.govuk-tag{display:inline-block;font-size:19px;line-height:1.32;font-weight:700;padding:2px 8px 3px;border-radius:1px;max-width:160px;overflow-wrap:break-word;color:#0f385c;background:#d2e2f1}
+.govuk-tag--blue{color:#0f385c;background:#d2e2f1}
+.govuk-tag--green{color:#083d29;background:#cfe4dc}
+.govuk-tag--purple{color:#2a1950;background:#ddd6ec}
+.govuk-tag--red{color:#651b1b;background:#f4d7d7}
+.govuk-tag--orange{color:#7a3c1c;background:#fde4d7}
+.govuk-tag--teal{color:#0b4144;background:#d0e6e7}
+.govuk-tag--magenta{color:#651b3e;background:#f4d7e5}
+.govuk-tag--yellow{color:#7a3c1c;background:#ffee80}
+.govuk-tag--grey{color:#0b0c0c;background:#cecece}
+.govuk-inset-text{border-left:10px solid var(--mid-grey);padding:15px 20px;margin:0 0 30px}
+.govuk-panel{background:var(--green);color:var(--white);padding:35px;text-align:center;margin-bottom:30px}
+.govuk-panel__title{font-size:48px;font-weight:700;margin:0 0 15px}
+.govuk-panel__body{font-size:36px}
+.govuk-warning-text{display:flex;gap:15px;align-items:flex-start;margin-bottom:30px}
+.govuk-warning-text__icon{flex:0 0 35px;height:35px;background:var(--black);color:var(--white);border-radius:50%;text-align:center;font-weight:700;line-height:35px;font-size:24px}
+.govuk-warning-text__text{font-weight:700}
+.govuk-details{margin-bottom:30px;display:block}
+.govuk-details__summary{color:var(--link);cursor:pointer;text-decoration:underline;font-size:19px;margin-bottom:5px}
+.govuk-details__summary:focus{outline:3px solid var(--focus);background:var(--focus);color:var(--focus-text);text-decoration:none}
+.govuk-details__text{border-left:5px solid var(--mid-grey);padding:15px 20px;font-size:19px}
+.govuk-details__text p{margin:0 0 10px}
+.govuk-details__text p:last-child{margin:0}
+.govuk-notification-banner{border:5px solid var(--blue);margin-bottom:30px}
+.govuk-notification-banner__header{background:var(--blue);color:var(--white);padding:8px 15px;font-size:19px;font-weight:700}
+.govuk-notification-banner__title{margin:0;font-size:19px}
+.govuk-notification-banner__content{padding:20px 15px;font-size:19px}
+.govuk-notification-banner__heading{font-size:24px;font-weight:700;margin:0 0 10px}
+.govuk-notification-banner__content p{margin:0 0 10px}
+.govuk-notification-banner__content p:last-child{margin:0}
+.govuk-notification-banner--success{border-color:var(--green)}
+.govuk-notification-banner--success .govuk-notification-banner__header{background:var(--green)}
+
+/* --- Errors --- */
+.govuk-error-summary{border:5px solid var(--red);padding:20px 25px;margin-bottom:30px}
+.govuk-error-summary h2{margin:0 0 10px;font-size:24px}
+.govuk-error-summary ul{margin:0;padding-left:20px}
+.govuk-error-summary li{margin-bottom:6px}
+.govuk-error-summary a{color:var(--red);font-weight:700}
+.govuk-form-group--error{border-left:5px solid var(--red);padding-left:15px}
+.govuk-error-message{color:var(--red);font-weight:700;display:block;margin-bottom:10px}
+.govuk-input--error,.govuk-select--error,.govuk-textarea--error{border-color:var(--red)}
+
+/* --- Grid --- */
+.govuk-grid-row{display:flex;flex-wrap:wrap;margin:0 -15px}
+.govuk-grid-column-two-thirds{flex:0 0 66.66%;max-width:66.66%;padding:0 15px}
+.govuk-grid-column-one-third{flex:0 0 33.33%;max-width:33.33%;padding:0 15px}
+.govuk-grid-column-full{flex:0 0 100%;max-width:100%;padding:0 15px}
+@media(max-width:640px){.govuk-grid-column-two-thirds,.govuk-grid-column-one-third{flex:0 0 100%;max-width:100%}}
+
+/* --- Footer --- */
+.govuk-footer{background:var(--light-grey);border-top:10px solid var(--blue);padding:30px 0;margin-top:60px}
+.govuk-footer__wrapper{max-width:960px;margin:0 auto;padding:0 15px}
+.govuk-footer__meta-item{font-size:16px;color:var(--dark-grey)}
+
+/* --- Design notes. Prototype annotation, never service UI. --- */
+.design-note{border:2px dashed var(--purple);background:#f7f4fc;padding:15px 20px;margin:0 0 25px;font-size:16px}
+.design-note strong{display:block;color:var(--purple);text-transform:uppercase;letter-spacing:1px;font-size:14px;margin-bottom:6px}
+.design-note p{font-size:16px;margin:0 0 8px}
+.design-note p:last-child{margin:0}
+
+/* --- Reference-file furniture. Not part of the design system: these
+       classes exist only to lay this catalogue out, and must not be
+       copied into a service prototype. --- */
+.ref-index{list-style:none;margin:0 0 30px;padding:0}
+.ref-index li{margin-bottom:18px}
+.ref-index a{font-size:24px;font-weight:700}
+.ref-index p{margin:2px 0 0;font-size:16px;color:var(--dark-grey);max-width:44em}
+.ref-block{border-top:2px solid var(--black);padding-top:20px;margin-bottom:45px}
+.ref-block__title{margin:0 0 5px}
+.ref-demo{background:var(--light-grey);border:1px solid var(--mid-grey);padding:25px 25px 10px;margin-bottom:15px}
+.ref-demo--plain{background:var(--white)}
+.ref-code{background:#0b0c0c;color:#e8e8e8;padding:15px 20px;margin:0 0 25px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.ref-swatches{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:25px;padding:0;list-style:none}
+.ref-swatch{flex:0 0 auto;width:150px;font-size:14px}
+.ref-swatch__chip{height:48px;border:1px solid var(--mid-grey)}
+.ref-swatch__name{display:block;font-weight:700;margin-top:4px}
+.ref-swatch__hex{display:block;color:var(--dark-grey);font-family:ui-monospace,Menlo,Consolas,monospace}
+/* =====================================================================
+   ADDITIONS FOR THIS SERVICE
+   Not in the template's components.html:
+   - a few GOV.UK sizes the template lacks (label/legend m, caption)
+   - summary list with more than one action
+   - the AS1 legal form layout and its print stylesheet
+   ===================================================================== */
+.govuk-label--m,.govuk-fieldset__legend--m{font-size:24px;line-height:1.25}
+.govuk-label--s{font-size:19px}
+h1 .govuk-label{font-size:inherit;line-height:inherit;margin:0}
+.govuk-summary-list__actions-list{list-style:none;margin:0;padding:0}
+.govuk-summary-list__actions-list li{margin-bottom:5px}
+.govuk-caption + h1{margin-top:0}
+.app-sign-wording p{margin-bottom:10px}
+.app-sign-wording p:last-child{margin-bottom:0}
+.app-sign-wording__blank{letter-spacing:-1px;color:var(--dark-grey)}
+
+/* AS1: stop the template's global p/ul/h sizes leaking into the form */
+.as1 p,.as1 li,.as1 ul{font-size:inherit;line-height:inherit}
+.as1-guide__from{font-weight:700;margin:0 0 .8mm !important}
+.as1-guide__q{font-weight:700;margin:0 0 2.2mm !important}
+
+
+/* Form controls: GOV.UK look in every colour scheme.
+   The template leaves radios and text boxes to the browser, which shows
+   them grey in dark mode, and has no fieldset reset (default border). */
+:root{color-scheme:light}
+.govuk-fieldset{border:0;margin:0;padding:0;min-width:0}
+.govuk-input,.govuk-textarea,.govuk-select{background:#fff;color:var(--black)}
+.govuk-file-upload{color:var(--black)}
+.govuk-radios__item{position:relative;display:block;min-height:40px;margin-bottom:10px;padding-left:40px;gap:0}
+.govuk-radios__input{position:absolute;z-index:1;top:-2px;left:-2px;width:44px;height:44px;min-width:0;margin:0;opacity:0;cursor:pointer}
+.govuk-radios__label{display:inline-block;position:relative;margin-bottom:0;padding:8px 15px 5px;font-weight:400;cursor:pointer;touch-action:manipulation}
+.govuk-radios__label::before{content:"";box-sizing:border-box;position:absolute;top:0;left:-40px;width:40px;height:40px;border:2px solid var(--black);border-radius:50%;background:#fff}
+.govuk-radios__label::after{content:"";position:absolute;top:10px;left:-30px;width:0;height:0;border:10px solid var(--black);border-radius:50%;opacity:0;background:var(--black)}
+.govuk-radios__input:checked + .govuk-radios__label::after{opacity:1}
+.govuk-radios__input:focus + .govuk-radios__label::before{border-width:4px;outline:3px solid transparent;outline-offset:1px;box-shadow:0 0 0 4px var(--focus)}
+
+/* =====================================================================
+   AS1 LEGAL FORM
+   Reproduces the HM Land Registry form layout: header, preamble,
+   left guidance column, right numbered panels, warnings, copyright.
+   ===================================================================== */
+.as1-frame { background: #e8e8e8; padding: 20px 10px; margin: 0 -15px 30px; overflow-x: auto; border-top: 1px solid var(--govuk-border); border-bottom: 1px solid var(--govuk-border); }
+@media (min-width: 40.0625em) { .as1-frame { margin: 0 0 40px; padding: 30px; border: 1px solid var(--govuk-border); } }
+.as1 {
+  --as1-ink: #000;
+  font-family: Arial, Helvetica, sans-serif; color: var(--as1-ink); -webkit-font-smoothing: auto;
+}
+.as1-page {
+  background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto 20px; padding: 14mm 12mm 12mm 12mm;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25); position: relative;
+}
+.as1-page:last-child { margin-bottom: 0; }
+.as1-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9mm; }
+.as1-header__org { font-size: 17pt; line-height: 1.05; letter-spacing: -.01em; }
+.as1-header__title { font-size: 15pt; line-height: 1.12; color: #6d6e70; font-weight: 300; max-width: 92mm; }
+.as1-header__code { font-size: 46pt; line-height: .9; letter-spacing: -.02em; font-weight: 300; }
+.as1-intro { font-size: 8pt; line-height: 1.3; margin: 0 0 9mm; }
+.as1-intro p { margin: 0 0 3.2mm; }
+.as1-intro p:last-child { margin-bottom: 0; }
+.as1-u { text-decoration: underline; }
+.as1-link { color: #0000ee; text-decoration: underline; }
+
+.as1-row { display: grid; grid-template-columns: 58mm 1fr; column-gap: 0; break-inside: avoid; page-break-inside: avoid; }
+.as1-guide { font-size: 7pt; line-height: 1.3; padding: 0 3mm 2mm 0; }
+.as1-guide p { margin: 0 0 2.2mm; }
+.as1-guide ul { margin: 0 0 2.2mm; padding-left: 4mm; list-style: none; }
+.as1-guide ul li { position: relative; margin: 0; }
+.as1-guide ul li::before { content: "-"; position: absolute; left: -4mm; }
+.as1-guide ul ul { padding-left: 4mm; }
+.as1-panel {
+  border: 1px solid #000; border-top-width: 0; display: grid; grid-template-columns: 7mm 1fr; font-size: 8pt; line-height: 1.3;
+  padding: 2mm 2.5mm 2.5mm 1.5mm;
+}
+.as1-panel--first { border-top-width: 1px; }
+.as1-panel__no { font-size: 8pt; }
+.as1-panel__body p { margin: 0 0 1.5mm; }
+.as1-panel__q { margin: 0 0 1.5mm; }
+.as1-fill {
+  font-family: "Courier New", Courier, monospace; font-size: 9pt; font-weight: 700; line-height: 1.35; color: #000;
+  margin: 1mm 0 2mm; white-space: normal; overflow-wrap: anywhere;
+}
+.as1-fill--case { text-transform: none; }
+.as1-fill ol, .as1-fill ul { margin: 0; padding-left: 5mm; }
+.as1-fill li { margin-bottom: 1mm; }
+.as1-sub { margin-top: 3mm; }
+.as1-sub p { margin: 0 0 1mm; }
+.as1-sub .as1-gap { min-height: 4mm; }
+.as1-check { display: grid; grid-template-columns: 6mm 1fr; align-items: start; margin: 1.5mm 0 2mm 2mm; }
+.as1-box {
+  width: 3.4mm; height: 3.4mm; border: 1px solid #000; display: inline-flex; align-items: center; justify-content: center;
+  font-family: "Courier New", Courier, monospace; font-weight: 700; font-size: 9pt; line-height: 1; margin-top: .3mm;
+}
+.as1-tall-9 { min-height: 40mm; }
+.as1-tall-10 { min-height: 68mm; }
+.as1-tall-11 { min-height: 52mm; }
+.as1-tall-12 { min-height: 175mm; }
+.as1-tall-2 { min-height: 14mm; }
+.as1-tall-4 { min-height: 11mm; }
+.as1-tall-5 { min-height: 12mm; }
+.as1-tall-6 { min-height: 12mm; }
+.as1-tall-7 { min-height: 16mm; }
+.as1-exec { break-inside: avoid; page-break-inside: avoid; margin: 1mm 0 5mm; font-size: 8pt; }
+.as1-exec__line { display: grid; grid-template-columns: auto 1fr; gap: 2mm; align-items: end; margin-bottom: 4mm; }
+.as1-exec__line .as1-blank { border-bottom: 1px dotted #000; min-height: 6mm; }
+.as1-exec__name { font-family: "Courier New", Courier, monospace; font-weight: 700; font-size: 9pt; }
+.as1-exec__line--blank { grid-template-columns: 1fr auto; }
+.as1-exec__label { font-size: 7pt; }
+.as1-warning { font-size: 7.5pt; line-height: 1.3; margin-top: 1.5mm; }
+.as1-warning p { margin: 0 0 2.2mm; }
+.as1-copyright { text-align: right; font-size: 8pt; margin-top: 2mm; }
+.as1-blank-area { min-height: 8mm; }
+
+/* Screen: allow the A4 sheets to shrink on narrow screens */
+@media screen and (max-width: 860px) {
+  .as1-frame { padding: 12px 8px; }
+  .as1-scale { transform-origin: top left; }
+}
+
+/* =====================================================================
+   PRINT — only the completed AS1 is printed
+   ===================================================================== */
+.as1-print-root { display: none; }
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  body.has-as1-print > *:not(.as1-print-root) { display: none !important; }
+  body.has-as1-print .as1-print-root { display: block !important; }
+  .as1-page { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; break-after: page; page-break-after: always; }
+  .as1-page:last-child { break-after: auto; page-break-after: auto; }
+  .as1-link { color: #000; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<a class="govuk-skip-link" href="#main">Skip to main content</a>
+<div id="app"></div>
+<footer class="govuk-footer" role="contentinfo">
+  <div class="govuk-footer__wrapper">
+    <p class="govuk-footer__meta-item">All content is available under the Open Government Licence v3.0, except where otherwise stated. © Crown copyright</p>
+  </div>
+</footer>
+<div class="as1-print-root" id="as1-print-root" aria-hidden="true"></div>
+<script>
+/* ================================================================
+   Apply to transfer property to a beneficiary
+   Built from the govuk-html-prototype template: one HTML file, no
+   build step, one in-memory state object. A reload resets everything.
+   ================================================================ */
+'use strict';
+
+const LOGO = '<svg focusable="false" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 60" height="30" width="162" fill="currentcolor" class="govuk-header__logotype" aria-label="GOV.UK" ><title>GOV.UK</title><g><circle cx="20" cy="17.6" r="3.7"/><circle cx="10.2" cy="23.5" r="3.7"/><circle cx="3.7" cy="33.2" r="3.7"/><circle cx="31.7" cy="30.6" r="3.7"/><circle cx="43.3" cy="17.6" r="3.7"/><circle cx="53.2" cy="23.5" r="3.7"/><circle cx="59.7" cy="33.2" r="3.7"/><circle cx="31.7" cy="30.6" r="3.7"/><path d="M33.1,9.8c.2-.1.3-.3.5-.5l4.6,2.4v-6.8l-4.6,1.5c-.1-.2-.3-.3-.5-.5l1.9-5.9h-6.7l1.9,5.9c-.2.1-.3.3-.5.5l-4.6-1.5v6.8l4.6-2.4c.1.2.3.3.5.5l-2.6,8c-.9,2.8,1.2,5.7,4.1,5.7h0c3,0,5.1-2.9,4.1-5.7l-2.6-8ZM37,37.9s-3.4,3.8-4.1,6.1c2.2,0,4.2-.5,6.4-2.8l-.7,8.5c-2-2.8-4.4-4.1-5.7-3.8.1,3.1.5,6.7,5.8,7.2,3.7.3,6.7-1.5,7-3.8.4-2.6-2-4.3-3.7-1.6-1.4-4.5,2.4-6.1,4.9-3.2-1.9-4.5-1.8-7.7,2.4-10.9,3,4,2.6,7.3-1.2,11.1,2.4-1.3,6.2,0,4,4.6-1.2-2.8-3.7-2.2-4.2.2-.3,1.7.7,3.7,3,4.2,1.9.3,4.7-.9,7-5.9-1.3,0-2.4.7-3.9,1.7l2.4-8c.6,2.3,1.4,3.7,2.2,4.5.6-1.6.5-2.8,0-5.3l5,1.8c-2.6,3.6-5.2,8.7-7.3,17.5-7.4-1.1-15.7-1.7-24.5-1.7h0c-8.8,0-17.1.6-24.5,1.7-2.1-8.9-4.7-13.9-7.3-17.5l5-1.8c-.5,2.5-.6,3.7,0,5.3.8-.8,1.6-2.3,2.2-4.5l2.4,8c-1.5-1-2.6-1.7-3.9-1.7,2.3,5,5.2,6.2,7,5.9,2.3-.4,3.3-2.4,3-4.2-.5-2.4-3-3.1-4.2-.2-2.2-4.6,1.6-6,4-4.6-3.7-3.7-4.2-7.1-1.2-11.1,4.2,3.2,4.3,6.4,2.4,10.9,2.5-2.8,6.3-1.3,4.9,3.2-1.8-2.7-4.1-1-3.7,1.6.3,2.3,3.3,4.1,7,3.8,5.4-.5,5.7-4.2,5.8-7.2-1.3-.2-3.7,1-5.7,3.8l-.7-8.5c2.2,2.3,4.2,2.7,6.4,2.8-.7-2.3-4.1-6.1-4.1-6.1h10.6,0Z"/></g><circle class="govuk-logo-dot" cx="226" cy="36" r="7.3"/><path d="M93.94 41.25c.4 1.81 1.2 3.21 2.21 4.62 1 1.4 2.21 2.41 3.61 3.21s3.21 1.2 5.22 1.2 3.61-.4 4.82-1c1.4-.6 2.41-1.4 3.21-2.41.8-1 1.4-2.01 1.61-3.01s.4-2.01.4-3.01v.14h-10.86v-7.02h20.07v24.08h-8.03v-5.56c-.6.8-1.38 1.61-2.19 2.41-.8.8-1.81 1.2-2.81 1.81-1 .4-2.21.8-3.41 1.2s-2.41.4-3.81.4a18.56 18.56 0 0 1-14.65-6.63c-1.6-2.01-3.01-4.41-3.81-7.02s-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83a20.45 20.45 0 0 1 19.46-13.65c3.21 0 4.01.2 5.82.8 1.81.4 3.61 1.2 5.02 2.01 1.61.8 2.81 2.01 4.01 3.21s2.21 2.61 2.81 4.21l-7.63 4.41c-.4-1-1-1.81-1.61-2.61-.6-.8-1.4-1.4-2.21-2.01-.8-.6-1.81-1-2.81-1.4-1-.4-2.21-.4-3.61-.4-2.01 0-3.81.4-5.22 1.2-1.4.8-2.61 1.81-3.61 3.21s-1.61 2.81-2.21 4.62c-.4 1.81-.6 3.71-.6 5.42s.8 5.22.8 5.22Zm57.8-27.9c3.21 0 6.22.6 8.63 1.81 2.41 1.2 4.82 2.81 6.62 4.82S170.2 24.39 171 27s1.4 5.62 1.4 8.83-.4 6.02-1.4 8.83-2.41 5.02-4.01 7.02-4.01 3.61-6.62 4.82-5.42 1.81-8.63 1.81-6.22-.6-8.63-1.81-4.82-2.81-6.42-4.82-3.21-4.41-4.01-7.02-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83 2.41-5.02 4.01-7.02 4.01-3.61 6.42-4.82 5.42-1.81 8.63-1.81Zm0 36.73c1.81 0 3.61-.4 5.02-1s2.61-1.81 3.61-3.01 1.81-2.81 2.21-4.41c.4-1.81.8-3.61.8-5.62 0-2.21-.2-4.21-.8-6.02s-1.2-3.21-2.21-4.62c-1-1.2-2.21-2.21-3.61-3.01s-3.21-1-5.02-1-3.61.4-5.02 1c-1.4.8-2.61 1.81-3.61 3.01s-1.81 2.81-2.21 4.62c-.4 1.81-.8 3.61-.8 5.62 0 2.41.2 4.21.8 6.02.4 1.81 1.2 3.21 2.21 4.41s2.21 2.21 3.61 3.01c1.4.8 3.21 1 5.02 1Zm36.32 7.96-12.24-44.15h9.83l8.43 32.77h.4l8.23-32.77h9.83L200.3 58.04h-12.24Zm74.14-7.96c2.18 0 3.51-.6 3.51-.6 1.2-.6 2.01-1 2.81-1.81s1.4-1.81 1.81-2.81a13 13 0 0 0 .8-4.01V13.9h8.63v28.15c0 2.41-.4 4.62-1.4 6.62-.8 2.01-2.21 3.61-3.61 5.02s-3.41 2.41-5.62 3.21-4.62 1.2-7.02 1.2-5.02-.4-7.02-1.2c-2.21-.8-4.01-1.81-5.62-3.21s-2.81-3.01-3.61-5.02-1.4-4.21-1.4-6.62V13.9h8.63v26.95c0 1.61.2 3.01.8 4.01.4 1.2 1.2 2.21 2.01 2.81.8.8 1.81 1.4 2.81 1.81 0 0 1.34.6 3.51.6Zm34.22-36.18v18.92l15.65-18.92h10.82l-15.03 17.32 16.03 26.83h-10.21l-11.44-20.21-5.62 6.22v13.99h-8.83V13.9"/></svg>';
+
+
+/* ---------------------------------------------------------------------
+   CONFIGURATION — values that NEED CONFIRMATION before real use
+   --------------------------------------------------------------------- */
+// NEEDS CONFIRMATION: this is NOT a confirmed HM Land Registry fee.
+// The brief supplies the placeholder "£[amount]". Replace only when the
+// real fee (or fee rule) has been confirmed.
+const PROTOTYPE_FEE_AMOUNT = '[amount]';
+
+// NEEDS CONFIRMATION: the Mural uses the placeholder "X days" for the
+// identity verification deadline. It is shown exactly as written.
+const ID_VERIFICATION_DAYS = 'X';
+
+const MAX_TRANSFEREES = 4;
+
+/* ---------------------------------------------------------------------
+   STATE
+   --------------------------------------------------------------------- */
+function blankState() {
+  return {
+    elig: { england: '', registered: '', soleOwner: '', grant: '', grantEW: '', whole: '' },
+    deceasedName: '',
+    grantFile: '',
+    properties: [],          // {id, address}
+    hasTitleNumbers: '',     // 'yes' | 'no' | ''
+    titles: [],              // {id, propertyId, number}
+    transferees: [],         // {id, name, address, additional, email}
+    paid: false,
+    trust: '',               // 'joint' | 'common' | 'trust'
+    guarantee: '',           // 'full' | 'limited'
+    provisions: '',
+    prs: [],                 // {id, name, email}
+    applicant: { name: '', email: '', phone: '', named: '' },
+    idvComplete: false,
+    flash: null,
+    as1Changed: false
+  };
+}
+
+/* One state object, in memory only (never localStorage), so a reload
+   resets the prototype for the next participant. */
+let state;
+function resetState() { state = blankState(); }
+resetState();
+const loadState = () => state;
+function saveState(s) { state = s; }
+function clearState() { resetState(); }
+const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 8);
+
+/* ---------------------------------------------------------------------
+   FICTIONAL FALLBACK VALUES (used only where nothing has been entered)
+   All are obviously fictional: "Example"/"Sample" names, example.com
+   email addresses, ZZ99 postcodes, 01632 (Ofcom drama) phone numbers
+   and XX title numbers.
+   --------------------------------------------------------------------- */
+const FB = {
+  deceasedName: 'Sam Example',
+  grantFile: 'example-grant-of-probate.pdf',
+  propertyAddress: (i) => `${i + 1} Example Road\nExampletown\nZZ99 9Y${'ABCDEFGH'[i % 8]}`,
+  titleNumber: (i) => `XX${String(i + 1).padStart(6, '0')}`,
+  transfereeNames: ['Alex Example', 'Robin Sample', 'Morgan Example', 'Jamie Sample'],
+  transfereeAddress: (i) => `${i + 2} Sample Street\nExampletown\nZZ99 9Z${'ABCD'[i % 4]}`,
+  prNames: ['Jo Example', 'Chris Sample', 'Lee Example', 'Pat Sample'],
+  applicant: { name: 'Jo Example', email: 'jo.example@example.com', phone: '01632 960000' }
+};
+const emailFor = (name) => name.toLowerCase().replace(/[^a-z\s]/g, '').trim().replace(/\s+/g, '.') + '@example.com';
+
+/* Effective answers: entered answers, with fictional values filling gaps,
+   and the successful research route used for unanswered branches. */
+function eff(s) {
+  const yes = (v) => v || 'yes';
+  const props = (s.properties.length ? s.properties : [{ id: 'p-example', address: '' }])
+    .map((p, i) => ({ ...p, address: (p.address || '').trim() || FB.propertyAddress(i) }));
+
+  let titles = [];
+  const hasTitles = s.hasTitleNumbers || 'yes';
+  if (hasTitles === 'yes') {
+    // One title number per property. If none were entered at all, use
+    // fictional ones so the AS1 can still be shown.
+    const none = !s.titles.some((t) => props.some((p) => p.id === t.propertyId));
+    titles = props.map((p, i) => {
+      const t = s.titles.find((x) => x.propertyId === p.id);
+      if (t) return { ...t, number: (t.number || '').trim() || FB.titleNumber(i) };
+      return none ? { id: 't-example-' + i, propertyId: p.id, number: FB.titleNumber(i) } : null;
+    }).filter(Boolean);
+  }
+
+  const transferees = (s.transferees.length ? s.transferees : [{ id: 'tr-example', name: '', address: '', additional: '', email: '' }])
+    .map((t, i) => {
+      const name = (t.name || '').trim() || FB.transfereeNames[i % 4];
+      return {
+        ...t, name,
+        address: (t.address || '').trim() || FB.transfereeAddress(i),
+        additional: (t.additional || '').trim(),
+        email: (t.email || '').trim() || emailFor(FB.transfereeNames[i % 4])
+      };
+    });
+
+  const prs = (s.prs.length ? s.prs : [{ id: 'pr-example', name: '', email: '' }])
+    .map((p, i) => {
+      const name = (p.name || '').trim() || FB.prNames[i % 4];
+      return { ...p, name, email: (p.email || '').trim() || emailFor(FB.prNames[i % 4]) };
+    });
+
+  return {
+    elig: {
+      england: yes(s.elig.england), registered: yes(s.elig.registered), soleOwner: yes(s.elig.soleOwner),
+      grant: yes(s.elig.grant), grantEW: yes(s.elig.grantEW), whole: yes(s.elig.whole)
+    },
+    deceasedName: (s.deceasedName || '').trim() || FB.deceasedName,
+    grantFile: s.grantFile || FB.grantFile,
+    properties: props,
+    hasTitleNumbers: hasTitles,
+    titles,
+    titlesFor: (pid) => titles.filter((t) => t.propertyId === pid),
+    transferees,
+    prs,
+    paid: s.paid,
+    trust: s.trust || 'joint',
+    guarantee: s.guarantee || 'full',
+    provisions: (s.provisions || '').trim(),
+    applicant: {
+      name: (s.applicant.name || '').trim() || FB.applicant.name,
+      email: (s.applicant.email || '').trim() || FB.applicant.email,
+      phone: (s.applicant.phone || '').trim() || FB.applicant.phone,
+      named: s.applicant.named || 'yes'
+    },
+    idvComplete: s.idvComplete
+  };
+}
+
+/* ---------------------------------------------------------------------
+   EXAMPLE ANSWERS (prototype tool: "Load example answers")
+   --------------------------------------------------------------------- */
+function exampleState() {
+  const s = blankState();
+  s.elig = { england: 'yes', registered: 'yes', soleOwner: 'yes', grant: 'yes', grantEW: 'yes', whole: 'yes' };
+  s.deceasedName = 'Patricia Anne Example';
+  s.grantFile = 'example-grant-of-probate-scan.pdf';
+  s.properties = [
+    { id: 'p-1', address: '14 Example Lane\nSampleford\nZZ99 1AA' },
+    { id: 'p-2', address: 'Land adjoining 14 Example Lane\nSampleford' }
+  ];
+  s.hasTitleNumbers = 'yes';
+  s.titles = [
+    { id: 't-1', propertyId: 'p-1', number: 'XX100001' },
+    { id: 't-2', propertyId: 'p-2', number: 'XX100002' }
+  ];
+  s.transferees = [
+    { id: 'tr-1', name: 'Daniel Example', address: '22 Sample Road\nTestbury\nZZ99 2BB', additional: '', email: 'daniel.example@example.com' },
+    { id: 'tr-2', name: 'Priya Sample', address: '7 Placeholder Close\nMocksworth\nZZ99 3CC', additional: 'Flat 2\n9 Demo Street\nTestbury\nZZ99 4DD', email: 'priya.sample@example.com' }
+  ];
+  s.paid = true;
+  s.trust = 'common';
+  s.guarantee = 'full';
+  s.provisions = 'The transferees will keep the boundary fence on the north side of the property in good repair.';
+  s.prs = [
+    { id: 'pr-1', name: 'Ruth Example', email: 'ruth.example@example.com' },
+    { id: 'pr-2', name: 'Owen Sample', email: 'owen.sample@example.com' }
+  ];
+  s.applicant = { name: 'Ruth Example', email: 'ruth.example@example.com', phone: '01632 960123', named: 'yes' };
+  s.idvComplete = false;
+  return s;
+}
+
+/* ---------------------------------------------------------------------
+   HTML HELPERS (GOV.UK Frontend markup)
+   --------------------------------------------------------------------- */
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lines = (v) => esc(v).replace(/\n/g, '<br>');
+const oneLine = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean).join(', ');
+const route = (name, params) => {
+  const q = params ? Object.entries(params).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&') : '';
+  return `#/${name}${q ? '?' + q : ''}`;
+};
+// Link to a real page outside the service
+const extLink = (text, url, newTab) =>
+  `<a class="govuk-link" href="${url}"${newTab ? ' target="_blank" rel="noreferrer noopener"' : ''}>${text}</a>`;
+// Link named in the Mural with no address supplied yet (NEEDS ADDRESS)
+const noAddrLink = (text) => `<a class="govuk-link" href="#" onclick="return false">${text}</a>`;
+
+function radios({ name, legend, size = 'l', heading = true, hiddenLegend = false, hint, items, value }) {
+  const hintId = `${name}-hint`;
+  const legendCls = hiddenLegend ? 'govuk-fieldset__legend govuk-visually-hidden' : `govuk-fieldset__legend govuk-fieldset__legend--${size}`;
+  return `<div class="govuk-form-group">
+  <fieldset class="govuk-fieldset"${hint ? ` aria-describedby="${hintId}"` : ''}>
+    <legend class="${legendCls}">${heading && !hiddenLegend ? `<h1 class="govuk-fieldset__heading">${legend}</h1>` : legend}</legend>
+    ${hint ? `<div id="${hintId}" class="govuk-hint">${hint}</div>` : ''}
+    <div class="govuk-radios" data-module="govuk-radios">
+      ${items.map((it, i) => {
+        const id = i === 0 ? name : `${name}-${i + 1}`;
+        return `<div class="govuk-radios__item">
+        <input class="govuk-radios__input" id="${id}" name="${name}" type="radio" value="${it.value}"${value === it.value ? ' checked' : ''}>
+        <label class="govuk-label govuk-radios__label" for="${id}">${it.text}</label>
+      </div>`;
+      }).join('')}
+    </div>
+  </fieldset>
+</div>`;
+}
+const YES_NO = [{ value: 'yes', text: 'Yes' }, { value: 'no', text: 'No' }];
+
+function input({ name, label, size = 'l', heading = true, hint, type = 'text', autocomplete = 'off', value = '', width = '', inputmode = '', spellcheck = null, labelHidden = false }) {
+  const hintId = `${name}-hint`;
+  const labelCls = labelHidden ? 'govuk-label govuk-visually-hidden' : `govuk-label${size && !heading ? ' govuk-label--' + size : ''}`;
+  const labelHtml = `<label class="${labelCls}" for="${name}">${label}</label>`;
+  return `<div class="govuk-form-group">
+  ${heading && !labelHidden ? `<h1 class="govuk-heading-l">${labelHtml}</h1>` : labelHtml}
+  ${hint ? `<div id="${hintId}" class="govuk-hint">${hint}</div>` : ''}
+  <input class="govuk-input${width ? ' govuk-input--width-' + width : ''}" id="${name}" name="${name}" type="${type}" value="${esc(value)}" autocomplete="${autocomplete}"${inputmode ? ` inputmode="${inputmode}"` : ''}${spellcheck === false ? ' spellcheck="false"' : ''}${hint ? ` aria-describedby="${hintId}"` : ''}>
+</div>`;
+}
+
+function textarea({ name, label, size = 'l', heading = true, hint, value = '', rows = 5, labelHidden = false, autocomplete = 'off' }) {
+  const hintId = `${name}-hint`;
+  const labelCls = labelHidden ? 'govuk-label govuk-visually-hidden' : `govuk-label${size && !heading ? ' govuk-label--' + size : ''}`;
+  const labelHtml = `<label class="${labelCls}" for="${name}">${label}</label>`;
+  return `<div class="govuk-form-group">
+  ${heading && !labelHidden ? `<h1 class="govuk-heading-l">${labelHtml}</h1>` : labelHtml}
+  ${hint ? `<div id="${hintId}" class="govuk-hint">${hint}</div>` : ''}
+  <textarea class="govuk-textarea" id="${name}" name="${name}" rows="${rows}" autocomplete="${autocomplete}"${hint ? ` aria-describedby="${hintId}"` : ''}>${esc(value)}</textarea>
+</div>`;
+}
+
+const button = (text, { secondary = false, href = '', id = '', type = 'submit', start = false } = {}) => {
+  const cls = `govuk-button${secondary ? ' govuk-button--secondary' : ''}${start ? ' govuk-button--start' : ''}`;
+  const icon = '';
+  if (href) return `<a href="${href}" role="button" draggable="false" class="${cls}" data-module="govuk-button"${id ? ` id="${id}"` : ''}>${text}${icon}</a>`;
+  return `<button type="${type}" class="${cls}" data-module="govuk-button"${id ? ` id="${id}"` : ''}>${text}${icon}</button>`;
+};
+
+function summaryList(rows, extraCls = '') {
+  return `<dl class="govuk-summary-list${extraCls}">
+  ${rows.map((r) => `<div class="govuk-summary-list__row${r.actions && r.actions.length ? '' : ' govuk-summary-list__row--no-actions'}">
+    <dt class="govuk-summary-list__key">${r.key}</dt>
+    <dd class="govuk-summary-list__value">${r.value}</dd>
+    ${r.actions && r.actions.length ? `<dd class="govuk-summary-list__actions">${r.actions.length === 1
+      ? actionLink(r.actions[0])
+      : `<ul class="govuk-summary-list__actions-list">${r.actions.map((a) => `<li class="govuk-summary-list__actions-list-item">${actionLink(a)}</li>`).join('')}</ul>`}</dd>` : '<dd class="govuk-summary-list__actions"></dd>'}
+  </div>`).join('')}
+</dl>`;
+}
+const actionLink = (a) => `<a class="govuk-link govuk-link--no-visited-state" href="${a.href}">${a.text}<span class="govuk-visually-hidden"> ${a.vh || ''}</span></a>`;
+
+// Summary card is not in the template, so use a heading, a summary
+// list and action links underneath.
+function summaryCard(title, actions, listHtml) {
+  return `<h3 class="govuk-heading-m">${title}</h3>
+${listHtml}
+${actions && actions.length ? `<p class="govuk-body">${actions.map(actionLink).join(' &nbsp; ')}</p>` : ''}`;
+}
+
+function flashBanner(s) {
+  if (!s.flash) return '';
+  const f = s.flash;
+  s.flash = null; saveState(s);
+  return `<div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="flash-title" data-module="govuk-notification-banner">
+  <div class="govuk-notification-banner__header"><h2 class="govuk-notification-banner__title" id="flash-title">Success</h2></div>
+  <div class="govuk-notification-banner__content"><p class="govuk-notification-banner__heading">${esc(f)}</p></div>
+</div>`;
+}
+
+const radioLabel = {
+  yesno: { yes: 'Yes', no: 'No' },
+  trust: {
+    joint: 'They are to hold the property on trust for themselves as joint tenants',
+    common: 'They are to hold the property on trust for themselves as tenants in common in equal shares',
+    trust: 'They are to hold the property on trust'
+  },
+  guarantee: { full: 'Full title guarantee', limited: 'Limited title guarantee' }
+};
+
+/* ---------------------------------------------------------------------
+   PAGES
+   Each page: title, render(s, q) → HTML, save(fd, s, q), next(s, q) → route.
+   q.return: where to go after saving when changing an answer.
+   --------------------------------------------------------------------- */
+const P = {};
+
+/* 1. Start page — Mural screenshot 1 (wording used exactly) */
+P.start = {
+  title: 'Apply to transfer property to a beneficiary',
+  back: false,
+  render: () => `
+<h1 class="govuk-heading-xl">Apply to transfer property to a beneficiary</h1>
+<p class="govuk-body">When the sole owner of a property has died, the property is normally transferred to either:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>the person inheriting the property (the beneficiary or beneficiaries)</li>
+  <li>a third party, for example someone buying the property</li>
+</ul>
+<p class="govuk-body">Transferring the property to the beneficiary is legally called assent. You can fill out the application form online or by hand.</p>
+<p class="govuk-body">All application forms must be printed, signed and posted to HM Land Registry. They are legal documents and must be signed and witnessed before we can process them.</p>
+
+<h2 class="govuk-heading-l">Online service</h2>
+<p class="govuk-body">The online service helps you make an application to legally transfer ownership from the person who has died to the beneficiary or beneficiaries.</p>
+
+<h3 class="govuk-heading-m">Steps to make an application online</h3>
+<ol class="govuk-list govuk-list--number">
+  <li>Fill out the application form online and pay the relevant fee</li>
+  <li>Print the completed application form</li>
+  <li>Verify personal representatives' and transferees' identities through One Login</li>
+  <li>Make sure every personal representative and transferee signs the form, with witnesses</li>
+  <li>Post the signed form to HM Land Registry to be processed</li>
+</ol>
+
+<h3 class="govuk-heading-m">Before you start</h3>
+<p class="govuk-body">HM Land Registry is trialling One Login to verify customers' identities when applying to assent a property. This replaces the need for an ID1 form.</p>
+<p class="govuk-body">Each personal representative and beneficiary will be sent a link to verify their identity through One Login. This must be completed within ${ID_VERIFICATION_DAYS} days.</p>
+
+<h4 class="govuk-heading-s">What you'll need</h4>
+<ul class="govuk-list govuk-list--bullet">
+  <li>the grant of probate or letters of administration for the person who has died</li>
+  <li>access to a printer, to print the completed form</li>
+  <li>the fee needed for the application - you can ${extLink('use the fee structure and fee calculator', 'https://www.gov.uk/guidance/hm-land-registry-registration-services-fees')}</li>
+  <li>a valid email address and photo ID (for example a passport or driving licence) to verify your ID using One Login</li>
+</ul>
+
+${button('Start now', { href: route('q-england'), start: true })}
+
+<h3 class="govuk-heading-m">After you apply</h3>
+<p class="govuk-body">Once we receive your signed application form, we will send a confirmation email.</p>
+<p class="govuk-body">${extLink('Check our processing times information', 'https://www.gov.uk/guidance/hm-land-registry-processing-times')} for current waiting times.</p>
+
+<h2 class="govuk-heading-l">Other ways to apply</h2>
+<p class="govuk-body">You can apply to assent land or property using HM Land Registry standard forms.</p>
+<p class="govuk-body">You should download and fill in:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>‘${extLink('Change the register', 'https://www.gov.uk/government/publications/change-the-register-ap1')}’ (sometimes known as form AP1)</li>
+  <li>‘${extLink('Whole of registered title: assent', 'https://www.gov.uk/government/publications/whole-of-registered-title-assent-as1')}’ (sometimes known as form AS1)</li>
+  <li>‘${extLink('Verify identity: citizen', 'https://www.gov.uk/government/publications/verify-identity-citizen-id1')}’ (sometimes known as form ID1)</li>
+</ul>
+<p class="govuk-body">You must also send:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>the original or an official copy of the grant of probate or letters of administration issued in the UK</li>
+  <li>the ${extLink('Stamp Duty Land Tax certificate', 'https://www.gov.uk/stamp-duty-land-tax/residential-property-rates')} or self-certificate, or ${extLink('Land Transaction Tax certificate', 'https://www.gov.wales/land-transaction-tax-overview')} for properties sold in Wales on or after 1 April 2018 (if tax was paid on the property)</li>
+  <li>a fee - ${extLink('check the fee calculator', 'https://fee-calculator.landregistry.gov.uk/')}</li>
+</ul>
+<p class="govuk-body">The beneficiary also needs to complete form ID1.</p>
+<p class="govuk-body">Send all the completed forms and supporting documents to ${extLink('HM Land Registry', 'https://www.gov.uk/guidance/hm-land-registry-address-for-applications')}.</p>`
+};
+
+/* 2. Eligibility questions and unsuccessful outcomes — Mural screenshots */
+function eligQuestion(key, opts) {
+  return {
+    title: opts.title,
+    render: (s) => `
+${opts.before || ''}
+<form novalidate>
+${radios({ name: key, legend: opts.legend, size: opts.before ? 'm' : 'l', heading: !opts.before, hint: opts.hint, items: YES_NO, value: s.elig[key] })}
+${button('Continue')}
+</form>`,
+    save: (fd, s) => { s.elig[key] = fd.get(key) || ''; },
+    // Default research route: no answer = successful route
+    next: (s) => (s.elig[key] === 'no' ? opts.out : opts.next),
+    outRoute: opts.out
+  };
+}
+P['q-england'] = eligQuestion('england', {
+  title: 'Is the property in England or Wales?', legend: 'Is the property in England or Wales?',
+  out: 'out-england', next: 'q-registered'
+});
+P['out-england'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>
+<p class="govuk-body">HM Land Registry only registers ownership of land or property in England and Wales. You’ll need to update different property records if the property is in ${noAddrLink('Scotland (opens in new tab)')} or ${noAddrLink('Northern Ireland (opens in new tab)')}.</p>`
+};
+P['q-registered'] = eligQuestion('registered', {
+  title: 'Registered property or land',
+  before: `<h1 class="govuk-heading-l">Registered property or land</h1>
+<p class="govuk-body">You can ${extLink('search for property information on GOV.UK (opens in new tab)', 'https://www.gov.uk/registering-land-or-property-with-land-registry', true)}.</p>
+<p class="govuk-body">If the property does not appear in our search results, it is probably unregistered.</p>`,
+  legend: 'Is the land or property registered with HM Land Registry?',
+  out: 'out-registered', next: 'q-sole-owner'
+});
+P['out-registered'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>
+<p class="govuk-body">This form is only for land or property that is registered with HM Land Registry. You can find out more about ${extLink('registering land or property (opens in new tab)', 'https://www.gov.uk/registering-land-or-property-with-land-registry', true)}.</p>`
+};
+P['q-sole-owner'] = eligQuestion('soleOwner', {
+  title: 'Was the person who died the only registered owner?', legend: 'Was the person who died the only registered owner?',
+  hint: 'There could be up to 4 registered owners (proprietors)',
+  out: 'out-sole-owner', next: 'q-grant'
+});
+P['out-sole-owner'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>
+<p class="govuk-body">If a joint owner (proprietor) has died, you can follow the steps to ${noAddrLink('make a Deceased Joint Proprietor (DJP) application (opens in new tab)')}.</p>`
+};
+P['q-grant'] = eligQuestion('grant', {
+  title: 'Has a grant of probate or letters of administration been issued for the person who has died?',
+  legend: 'Has a grant of probate or letters of administration been issued for the person who has died?',
+  out: 'out-grant', next: 'q-grant-ew'
+});
+P['out-grant'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>
+<p class="govuk-body">You need to have either a grant of probate or letters of administration before you can transfer the land or property to another person.</p>`
+};
+P['q-grant-ew'] = eligQuestion('grantEW', {
+  title: 'Was the grant of probate or letters of administration issued in England or Wales?',
+  legend: 'Was the grant of probate or letters of administration issued in England or Wales?',
+  out: 'out-grant-ew', next: 'q-whole'
+});
+// NEEDS CONTENT: the Mural (5b) only supplies the heading for this outcome.
+P['out-grant-ew'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>`
+};
+P['q-whole'] = eligQuestion('whole', {
+  title: 'Are you applying to assent (transfer) the whole of the registered title(s)?',
+  legend: 'Are you applying to assent (transfer) the whole of the registered title(s)?',
+  out: 'out-whole', next: 'deceased-name'
+});
+P['out-whole'] = {
+  title: 'You cannot use this form',
+  render: () => `<h1 class="govuk-heading-l">You cannot use this form</h1>
+<p class="govuk-body">This form can only be used to make applications to assent (transfer) the whole of one or more registered titles to the beneficiary or beneficiaries.</p>`
+};
+
+/* 3. Person who has died */
+P['deceased-name'] = {
+  title: 'What’s the full name of the person who has died?',
+  render: (s) => `<form novalidate>
+${input({ name: 'deceasedName', label: 'What’s the full name of the person who has died?', hint: 'Enter their name as it appears on the register', value: s.deceasedName, spellcheck: false })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.deceasedName = fd.get('deceasedName') || ''; },
+  next: () => 'upload-grant'
+};
+
+/* 4. Upload the grant (simulated — the file never leaves the browser) */
+P['upload-grant'] = {
+  title: 'Upload grant of probate or letters of administration',
+  render: (s) => `<form novalidate>
+<div class="govuk-form-group">
+  <h1 class="govuk-label-wrapper"><label class="govuk-label govuk-label--l" for="grantFile">Upload grant of probate or letters of administration</label></h1>
+  <div id="grantFile-hint" class="govuk-hint">You must upload a clear scan or image of the grant of probate or letters of administration.</div>
+  <input class="govuk-file-upload" id="grantFile" name="grantFile" type="file" aria-describedby="grantFile-hint grantFile-status">
+  <p class="govuk-body govuk-!-margin-top-6" id="grantFile-status" role="status" aria-live="polite">${s.grantFile ? `Uploaded file: <strong>${esc(s.grantFile)}</strong>` : ''}</p>
+</div>
+${button('Continue')}</form>`,
+  after: () => {
+    const f = document.getElementById('grantFile');
+    f && f.addEventListener('change', () => {
+      const n = f.files && f.files[0] ? f.files[0].name : '';
+      document.getElementById('grantFile-status').innerHTML = n ? `Uploaded file: <strong>${esc(n)}</strong>` : '';
+    });
+  },
+  save: (fd, s) => { const f = fd.get('grantFile'); if (f && f.name) s.grantFile = f.name; },
+  next: () => 'property-address'
+};
+
+/* 5. Property details + add-another loop */
+P['property-address'] = {
+  seqEnd: true,
+  title: 'Address of land or property',
+  render: (s, q) => {
+    const p = s.properties.find((x) => x.id === q.id);
+    return `<h1 class="govuk-heading-l">Address of land or property</h1>
+<p class="govuk-body">Enter the address of the property owned by the person who has died. This is the property you are applying to assent (transfer) to the beneficiary or beneficiaries.</p>
+<p class="govuk-body">If the land or property doesn’t have an address, enter a description instead. For example, ‘land adjoining 2 High Street’.</p>
+<p class="govuk-body">If they owned more than one property, you will be able to add more addresses on the next screen.</p>
+<form novalidate>
+${textarea({ name: 'address', label: 'What’s the address of the land or property?', size: 'm', heading: false, hint: 'Enter the address as it appears on the register, including the postcode if there is one', value: p ? p.address : '', rows: 4 })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const address = fd.get('address') || '';
+    const p = s.properties.find((x) => x.id === q.id);
+    if (p) p.address = address;
+    else { const id = uid('p'); s.properties.push({ id, address }); q.id = id; }
+  },
+  next: () => 'properties'
+};
+
+P.properties = {
+  title: 'Properties you have added',
+  render: (s, q) => {
+    const n = s.properties.length;
+    const e = eff(s);
+    const rows = s.properties.map((p, i) => {
+      const ep = e.properties[i];
+      return {
+        key: `Property ${i + 1}`, value: lines(ep.address),
+        actions: [
+          { href: route('property-address', { id: p.id, return: route('properties', { return: q.return }).slice(2) }), text: 'Change', vh: `property ${i + 1}` },
+          { href: route('remove', { type: 'property', id: p.id, back: route('properties', { return: q.return }).slice(2) }), text: 'Remove', vh: `property ${i + 1}` }
+        ]
+      };
+    });
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">${n === 0 ? 'You have not added any properties' : `You have added ${n} ${n === 1 ? 'property' : 'properties'}`}</h1>
+${n ? summaryList(rows) : ''}
+<form novalidate>
+${radios({ name: 'addAnother', legend: 'Do you want to add another property?', size: 'm', heading: false, hint: 'You can include more than one property in this application.', items: YES_NO })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => { q._add = fd.get('addAnother'); },
+  next: (s, q) => (q._add === 'yes' ? 'property-address' : 'title-intro'),
+  keepReturnWhen: (s, q) => q._add === 'yes'
+};
+
+/* 6. Title numbers */
+P['title-intro'] = {
+  title: 'Title number',
+  render: (s) => `<h1 class="govuk-heading-l">Title number</h1>
+<p class="govuk-body">The title number is the unique number given to a property or piece of land.</p>
+<p class="govuk-body">You can find the title number on HM Land Registry documents, like copies of the title register, letters or emails.</p>
+<form novalidate>
+${radios({ name: 'hasTitleNumbers', legend: 'Do you have the title number(s) of the land or property of the person who has died?', size: 'm', heading: false, items: YES_NO, value: s.hasTitleNumbers })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.hasTitleNumbers = fd.get('hasTitleNumbers') || ''; },
+  next: (s) => {
+    if (s.hasTitleNumbers === 'no') return 'out-title-number';
+    return s.titles.length ? 'titles' : `title-number?property=${eff(s).properties[0].id}`;
+  },
+  keepReturnWhen: (s) => !s.titles.length
+};
+
+/* Answered "No" to having the title number: the application stops here. */
+P['out-title-number'] = {
+  title: 'You need the title number',
+  render: () => `<h1 class="govuk-heading-l">You need the title number</h1>
+<p class="govuk-body">You need the title number of the land or property to make this application. You can ${extLink('search for property information on GOV.UK (opens in new tab)', 'https://www.gov.uk/search-property-information-land-registry', true)} to find it.</p>`
+};
+
+const propertyCaption = (s, pid) => {
+  const e = eff(s);
+  const i = e.properties.findIndex((p) => p.id === pid);
+  if (i < 0) return '';
+  return `<span class="govuk-caption">${e.properties.length > 1 ? `Property ${i + 1}: ` : ''}${esc(oneLine(e.properties[i].address))}</span>`;
+};
+
+/* One title number per property */
+P['title-number'] = {
+  seqEnd: true,
+  title: 'Enter the title number',
+  render: (s, q) => {
+    const t = s.titles.find((x) => x.propertyId === q.property);
+    return `<form novalidate>
+<div class="govuk-form-group">
+  ${propertyCaption(s, q.property)}
+  <h1 class="govuk-heading-l"><label class="govuk-label" for="titleNumber">Enter the title number</label></h1>
+  <input class="govuk-input govuk-input--width-10" id="titleNumber" name="titleNumber" type="text" spellcheck="false" autocomplete="off" value="${esc(t ? t.number : '')}">
+</div>
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const number = (fd.get('titleNumber') || '').toUpperCase();
+    const pid = q.property || eff(s).properties[0].id;
+    q.property = pid;
+    const t = s.titles.find((x) => x.propertyId === pid);
+    if (t) t.number = number;
+    else s.titles.push({ id: uid('t'), propertyId: pid, number });
+    s.hasTitleNumbers = 'yes';
+  },
+  next: (s, q) => {
+    const e = eff(s);
+    const idx = e.properties.findIndex((p) => p.id === q.property);
+    const nextProp = e.properties.slice(idx + 1).find((p) => !s.titles.some((t) => t.propertyId === p.id));
+    return nextProp ? `title-number?property=${nextProp.id}` : 'titles';
+  }
+};
+
+P.titles = {
+  title: 'Check the title numbers',
+  render: (s, q) => {
+    const e = eff(s);
+    const ret = route('titles', { return: q.return }).slice(2);
+    const rows = e.properties.map((p, pi) => {
+      const t = e.titlesFor(p.id)[0];
+      return {
+        key: `${e.properties.length > 1 ? `Property ${pi + 1}: ` : ''}${esc(oneLine(p.address))}`,
+        value: t ? esc(t.number) : 'Not added',
+        actions: [{ href: route('title-number', { property: p.id, return: ret }), text: 'Change', vh: `title number for property ${pi + 1}` }]
+      };
+    });
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">Check the title numbers</h1>
+${summaryList(rows)}
+<form novalidate>${button('Continue')}</form>`;
+  },
+  save: () => {},
+  next: () => 'transferee-name'
+};
+
+/* 7. Transferees (up to 4) */
+const findT = (s, id) => s.transferees.find((t) => t.id === id);
+P['transferee-name'] = {
+  title: 'Transferee details',
+  render: (s, q) => {
+    const t = findT(s, q.id);
+    return `<h1 class="govuk-heading-l">Transferee details</h1>
+<p class="govuk-body">The transferee is the person the property is being transferred to.</p>
+<p class="govuk-body">There can be up to 4 transferees. You can add another name on the next screen if required.</p>
+<form novalidate>
+${input({ name: 'name', label: 'Transferee’s name', size: 'm', heading: false, hint: 'Enter their full name', value: t ? t.name : '', spellcheck: false })}
+${button('Continue')}</form>`;
+  },
+  guard: (s, q) => (!q.id && s.transferees.length >= MAX_TRANSFEREES ? 'transferee-check' : null),
+  save: (fd, s, q) => {
+    const t = findT(s, q.id);
+    if (t) t.name = fd.get('name') || '';
+    else { const id = uid('tr'); s.transferees.push({ id, name: fd.get('name') || '', address: '', additional: '', email: '' }); q.id = id; }
+  },
+  next: (s, q) => `transferee-address?id=${q.id}`
+};
+P['transferee-address'] = {
+  title: 'Transferee’s address for service',
+  render: (s, q) => {
+    const t = findT(s, q.id) || {};
+    return `<form novalidate>
+${textarea({ name: 'address', label: 'Transferee’s address for service', hint: 'We will send correspondence to this address', value: t.address, rows: 4 })}
+${textarea({ name: 'additional', label: 'Additional address for service (optional)', size: 's', heading: false, value: t.additional, rows: 4 })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    let t = findT(s, q.id);
+    if (!t) { t = { id: uid('tr'), name: '', address: '', additional: '', email: '' }; s.transferees.push(t); q.id = t.id; }
+    t.address = fd.get('address') || ''; t.additional = fd.get('additional') || '';
+  },
+  next: (s, q) => `transferee-email?id=${q.id}`
+};
+P['transferee-email'] = {
+  seqEnd: true,
+  title: 'Transferee’s email address',
+  render: (s, q) => {
+    const t = findT(s, q.id) || {};
+    return `<h1 class="govuk-heading-l">Transferee’s email address</h1>
+<p class="govuk-body">We will send correspondence to this address.</p>
+<p class="govuk-body">We will also use this email address to verify the transferee’s identity.</p>
+<form novalidate>
+${input({ name: 'email', label: 'Email address', size: 's', heading: false, type: 'email', value: t.email, spellcheck: false })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    let t = findT(s, q.id);
+    if (!t) { t = { id: uid('tr'), name: '', address: '', additional: '', email: '' }; s.transferees.push(t); q.id = t.id; }
+    t.email = fd.get('email') || '';
+  },
+  next: (s, q) => `transferee-check?id=${q.id}`
+};
+
+function transfereeRows(s, t, i, ret) {
+  const e = eff(s).transferees[i];
+  const rows = [
+    { key: 'Name', value: esc(e.name), actions: [{ href: route('transferee-name', { id: t.id, return: ret }), text: 'Change', vh: 'name' }] },
+    { key: 'Address for service', value: lines(e.address), actions: [{ href: route('transferee-address', { id: t.id, return: ret }), text: 'Change', vh: 'address for service' }] }
+  ];
+  if (e.additional) rows.push({ key: 'Additional address for service', value: lines(e.additional), actions: [{ href: route('transferee-address', { id: t.id, return: ret }), text: 'Change', vh: 'additional address for service' }] });
+  rows.push({ key: 'Email address', value: esc(e.email), actions: [{ href: route('transferee-email', { id: t.id, return: ret }), text: 'Change', vh: 'email address' }] });
+  return rows;
+}
+
+P['transferee-check'] = {
+  title: 'Check the transferee’s details',
+  render: (s, q) => {
+    const list = s.transferees;
+    const cur = findT(s, q.id) || list[list.length - 1];
+    const ret = route('transferee-check', { id: cur && cur.id, return: q.return }).slice(2);
+    let body = '';
+    if (cur) {
+      const ci = list.indexOf(cur);
+      body += summaryList(transfereeRows(s, cur, ci, ret));
+    } else {
+      body += `<p class="govuk-body">You have not added any transferees.</p>`;
+    }
+    if (list.length > 1) {
+      body += `<h2 class="govuk-heading-m">All transferees</h2>` + list.map((t, i) => summaryCard(
+        `Transferee ${i + 1}: ${esc(eff(s).transferees[i].name)}`,
+        [{ href: route('transferee-check', { id: t.id, return: q.return }), text: 'View', vh: `transferee ${i + 1}` },
+         { href: route('remove', { type: 'transferee', id: t.id, back: route('transferee-check', { return: q.return }).slice(2) }), text: 'Remove', vh: `transferee ${i + 1}` }],
+        summaryList(transfereeRows(s, t, i, ret))
+      )).join('');
+    } else if (cur) {
+      body += `<p class="govuk-body"><a class="govuk-link" href="${route('remove', { type: 'transferee', id: cur.id, back: route('transferee-check', { return: q.return }).slice(2) })}">Remove this transferee</a></p>`;
+    }
+    const full = list.length >= MAX_TRANSFEREES;
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">Check the transferee’s details</h1>
+${body}
+<form novalidate>
+${full ? `<div class="govuk-inset-text">You have added 4 transferees. This is the maximum.</div>` :
+  radios({ name: 'addAnother', legend: 'Do you need to add another transferee?', size: 'm', heading: false, hint: 'You can add up to 4 transferees.', items: YES_NO })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => { q._add = fd.get('addAnother'); },
+  next: (s, q) => (q._add === 'yes' && s.transferees.length < MAX_TRANSFEREES ? 'transferee-name' : 'pay-fee'),
+  keepReturnWhen: (s, q) => q._add === 'yes' && s.transferees.length < MAX_TRANSFEREES
+};
+
+/* 8. Payment (simulated). No card data is stored. */
+P['pay-fee'] = {
+  title: 'Pay the application fee',
+  render: () => `<h1 class="govuk-heading-l">Pay the application fee</h1>
+<p class="govuk-body">You need to pay a fee to HM Land Registry to make this application.</p>
+<p class="govuk-body">The amount you need to pay depends on your application.</p>
+<p class="govuk-body"><strong>Application fee: £${PROTOTYPE_FEE_AMOUNT}</strong></p>
+<p class="govuk-body">${extLink('HM Land Registry fee information', 'https://www.gov.uk/guidance/hm-land-registry-registration-services-fees')}</p>
+<form novalidate>${button('Continue to payment')}</form>`,
+  save: () => {},
+  next: () => 'pay-details'
+};
+P['pay-details'] = {
+  title: 'Payment details',
+  render: () => `<h1 class="govuk-heading-l">Payment details</h1>
+<p class="govuk-body">Enter the details of the person making the payment.</p>
+<form novalidate autocomplete="off">
+${input({ name: 'cardName', label: 'Name on card', size: '', heading: false, spellcheck: false })}
+${input({ name: 'cardNumber', label: 'Card number', size: '', heading: false, width: '20', inputmode: 'numeric', spellcheck: false })}
+<div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" role="group" aria-describedby="expiry-hint">
+    <legend class="govuk-fieldset__legend">Expiry date</legend>
+    <div id="expiry-hint" class="govuk-hint">For example, 03 29</div>
+    <div class="govuk-date-input" id="expiry">
+      <div class="govuk-date-input__item"><div class="govuk-form-group">
+        <label class="govuk-label govuk-date-input__label" for="expiry-month">Month</label>
+        <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="expiry-month" name="expiryMonth" type="text" inputmode="numeric" autocomplete="off">
+      </div></div>
+      <div class="govuk-date-input__item"><div class="govuk-form-group">
+        <label class="govuk-label govuk-date-input__label" for="expiry-year">Year</label>
+        <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="expiry-year" name="expiryYear" type="text" inputmode="numeric" autocomplete="off">
+      </div></div>
+    </div>
+  </fieldset>
+</div>
+${input({ name: 'cvc', label: 'Card security code', size: '', heading: false, width: '4', inputmode: 'numeric' })}
+${textarea({ name: 'billing', label: 'Billing address', size: '', heading: false, rows: 4 })}
+${button('Continue')}</form>`,
+  save: () => { /* Intentionally discards all payment fields. */ },
+  next: () => 'pay-check'
+};
+P['pay-check'] = {
+  title: 'Check your payment',
+  render: () => `<h1 class="govuk-heading-l">Check your payment</h1>
+${summaryList([
+    { key: 'Application fee', value: `£${PROTOTYPE_FEE_AMOUNT}`, actions: [] },
+    { key: 'Name on card', value: 'A Example', actions: [{ href: route('pay-details', { return: 'pay-check' }), text: 'Change', vh: 'name on card' }] },
+    { key: 'Card number', value: '•••• •••• •••• 0000', actions: [{ href: route('pay-details', { return: 'pay-check' }), text: 'Change', vh: 'card number' }] }
+  ])}
+<form novalidate>${button('Pay now')}</form>`,
+  save: (fd, s) => { s.paid = true; },
+  next: () => 'pay-confirmation'
+};
+P['pay-confirmation'] = {
+  title: 'Payment complete',
+  back: false,
+  render: () => `<div class="govuk-panel govuk-panel--confirmation">
+  <h1 class="govuk-panel__title">Payment complete</h1>
+  <div class="govuk-panel__body">Your payment has been received</div>
+</div>
+<h2 class="govuk-heading-m">What happens next</h2>
+<p class="govuk-body">You can continue with your application.</p>
+<p class="govuk-body">We’ll use the details you have provided to prepare your application.</p>
+<form novalidate>${button('Continue')}</form>`,
+  save: () => {},
+  next: () => 'trust'
+};
+
+/* 9. Declaration of trust */
+P.trust = {
+  title: 'Declaration of trust',
+  render: (s) => `<h1 class="govuk-heading-l">Declaration of trust</h1>
+<p class="govuk-body">The declaration of trust is intended to avoid disputes between joint owners or when a joint owner dies. It records the transferees’ intentions relating to their joint ownership of the property at the time that it is transferred to them.</p>
+<p class="govuk-body">You can find out more about ${extLink('joint ownership on GOV.UK (opens in new tab)', 'https://www.gov.uk/joint-property-ownership', true)}.</p>
+<form novalidate>
+${radios({ name: 'trust', legend: 'How will the transferees hold the property?', size: 'm', heading: false, hint: 'Select one option',
+    items: ['joint', 'common', 'trust'].map((v) => ({ value: v, text: radioLabel.trust[v] })), value: s.trust })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.trust = fd.get('trust') || ''; },
+  next: () => 'guarantee'
+};
+
+/* 10. Title guarantee */
+P.guarantee = {
+  title: 'Title guarantees',
+  render: (s) => `<h1 class="govuk-heading-l">Title guarantees</h1>
+<p class="govuk-body">The personal representative (transferor) can assent the property to the transferee(s) with either full or limited title guarantee.</p>
+<p class="govuk-body">Full title guarantee: The transferor(s) guarantee, to the best of their knowledge, that there are no financial charges or encumbrances (for example mortgages) or other third party interests (for example rights of way/leases) which affect the land other than those already revealed to the transferee(s).</p>
+<p class="govuk-body">Limited title guarantee: Limited title guarantee is a more restricted set of promises by the transferor(s). This guarantees that the transferor(s) have not themselves created, or allowed to be created, any charge, encumbrance, or third party interest, which still exists at the date of the assent.</p>
+<p class="govuk-body">If you are unsure about which type of title guarantee you are providing, we recommend you seek advice from a solicitor or other legal adviser.</p>
+<form novalidate>
+${radios({ name: 'guarantee', legend: 'Title guarantees', hiddenLegend: true, heading: false,
+    items: ['full', 'limited'].map((v) => ({ value: v, text: radioLabel.guarantee[v] })), value: s.guarantee })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.guarantee = fd.get('guarantee') || ''; },
+  next: () => 'provisions'
+};
+
+/* 11. Additional provisions (optional) */
+P.provisions = {
+  title: 'Additional provisions (optional)',
+  render: (s) => `<h1 class="govuk-heading-l">Additional provisions (optional)</h1>
+<p class="govuk-body">Sometimes there are covenants or agreements between the personal representative(s) and the transferee(s). Add details here, if required.</p>
+<p class="govuk-body">If you don’t have anything to add, select ‘Continue’.</p>
+<form novalidate>
+${textarea({ name: 'provisions', label: 'Additional provisions', labelHidden: true, value: s.provisions, rows: 6 })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.provisions = fd.get('provisions') || ''; },
+  next: () => 'pr-name'
+};
+
+/* 12. Personal representatives (repeatable) */
+const findPR = (s, id) => s.prs.find((p) => p.id === id);
+P['pr-name'] = {
+  title: 'Personal representative details',
+  render: (s, q) => {
+    const p = findPR(s, q.id);
+    return `<h1 class="govuk-heading-l">Personal representative details</h1>
+<p class="govuk-body">The personal representative is the person assenting the property. They are appointed by the grant of probate or letters of administration.</p>
+<p class="govuk-body">You can add another name on the next screen if required.</p>
+<form novalidate>
+${input({ name: 'name', label: 'Personal representative’s name', size: 'm', heading: false, hint: 'Enter their full name', value: p ? p.name : '', spellcheck: false })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const p = findPR(s, q.id);
+    if (p) p.name = fd.get('name') || '';
+    else { const id = uid('pr'); s.prs.push({ id, name: fd.get('name') || '', email: '' }); q.id = id; }
+  },
+  next: (s, q) => `pr-email?id=${q.id}`
+};
+P['pr-email'] = {
+  seqEnd: true,
+  title: 'Personal representative’s email address',
+  render: (s, q) => {
+    const p = findPR(s, q.id) || {};
+    return `<h1 class="govuk-heading-l">Personal representative’s email address</h1>
+<p class="govuk-body">We will use this email address to verify the personal representative’s identity.</p>
+<form novalidate>
+${input({ name: 'email', label: 'Email address', size: 's', heading: false, type: 'email', value: p.email, spellcheck: false })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => {
+    let p = findPR(s, q.id);
+    if (!p) { p = { id: uid('pr'), name: '', email: '' }; s.prs.push(p); q.id = p.id; }
+    p.email = fd.get('email') || '';
+  },
+  next: (s, q) => `pr-check?id=${q.id}`
+};
+function prRows(s, p, i, ret) {
+  const e = eff(s).prs[i];
+  return [
+    { key: 'Name', value: esc(e.name), actions: [{ href: route('pr-name', { id: p.id, return: ret }), text: 'Change', vh: 'name' }] },
+    { key: 'Email address', value: esc(e.email), actions: [{ href: route('pr-email', { id: p.id, return: ret }), text: 'Change', vh: 'email address' }] }
+  ];
+}
+P['pr-check'] = {
+  title: 'Check the personal representative’s details',
+  render: (s, q) => {
+    const list = s.prs;
+    const cur = findPR(s, q.id) || list[list.length - 1];
+    const ret = route('pr-check', { id: cur && cur.id, return: q.return }).slice(2);
+    let body = cur ? summaryList(prRows(s, cur, list.indexOf(cur), ret)) : `<p class="govuk-body">You have not added any personal representatives.</p>`;
+    if (list.length > 1) {
+      body += `<h2 class="govuk-heading-m">All personal representatives</h2>` + list.map((p, i) => summaryCard(
+        `Personal representative ${i + 1}: ${esc(eff(s).prs[i].name)}`,
+        [{ href: route('pr-check', { id: p.id, return: q.return }), text: 'View', vh: `personal representative ${i + 1}` },
+         { href: route('remove', { type: 'pr', id: p.id, back: route('pr-check', { return: q.return }).slice(2) }), text: 'Remove', vh: `personal representative ${i + 1}` }],
+        summaryList(prRows(s, p, i, ret)))).join('');
+    } else if (cur) {
+      body += `<p class="govuk-body"><a class="govuk-link" href="${route('remove', { type: 'pr', id: cur.id, back: route('pr-check', { return: q.return }).slice(2) })}">Remove this personal representative</a></p>`;
+    }
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">Check the personal representative’s details</h1>
+${body}
+<form novalidate>
+${radios({ name: 'addAnother', legend: 'Do you need to add another personal representative?', size: 'm', heading: false, items: YES_NO })}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => { q._add = fd.get('addAnother'); },
+  next: (s, q) => (q._add === 'yes' ? 'pr-name' : 'your-name'),
+  keepReturnWhen: (s, q) => q._add === 'yes'
+};
+
+/* 13. Applicant's details */
+P['your-name'] = {
+  title: 'Your details',
+  render: (s) => `<h1 class="govuk-heading-l">Your details</h1>
+<p class="govuk-body">We need the details of the person sending this application to HM Land Registry.</p>
+<form novalidate>
+${input({ name: 'name', label: 'What’s your full name?', size: 'm', heading: false, autocomplete: 'name', value: s.applicant.name, spellcheck: false })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.applicant.name = fd.get('name') || ''; },
+  next: () => 'your-email'
+};
+P['your-email'] = {
+  title: 'What’s your email address?',
+  render: (s) => `<form novalidate>
+${input({ name: 'email', label: 'What’s your email address?', hint: 'We’ll use this to contact you about this application', type: 'email', autocomplete: 'email', value: s.applicant.email, spellcheck: false })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.applicant.email = fd.get('email') || ''; },
+  next: () => 'your-phone'
+};
+P['your-phone'] = {
+  title: 'What’s your phone number?',
+  render: (s) => `<form novalidate>
+${input({ name: 'phone', label: 'What’s your phone number?', hint: 'We’ll use this to contact you about this application', type: 'tel', autocomplete: 'tel', value: s.applicant.phone, width: '20' })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.applicant.phone = fd.get('phone') || ''; },
+  next: () => 'named-on-grant'
+};
+P['named-on-grant'] = {
+  title: 'Are you named on the grant of probate or letters of administration?',
+  render: (s) => `<form novalidate>
+${radios({ name: 'named', legend: 'Are you named on the grant of probate or letters of administration?', items: YES_NO, value: s.applicant.named })}
+${button('Continue')}</form>`,
+  save: (fd, s) => { s.applicant.named = fd.get('named') || ''; },
+  next: () => 'identity'
+};
+
+/* 14. Identity verification (simulated — no GOV.UK One Login connection) */
+P.identity = {
+  title: 'Identity verification',
+  render: (s) => {
+    const e = eff(s);
+    const people = [
+      ...e.transferees.map((t) => ({ name: t.name, role: 'Transferee', email: t.email })),
+      ...e.prs.map((p) => ({ name: p.name, role: 'Personal representative', email: p.email }))
+    ];
+    const tag = s.idvComplete ? '<strong class="govuk-tag govuk-tag--green">Identity confirmed</strong>' : '<strong class="govuk-tag govuk-tag--grey">Not started</strong>';
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">Identity verification</h1>
+<p class="govuk-body">We need to verify the identity of all transferee(s) and personal representatives(s) named in this application.</p>
+<p class="govuk-body">Each person will need a GOV.UK One Login account to verify their ID. They’ll be able to create a GOV.UK One Login account if they do not already have one.</p>
+<p class="govuk-body">They will also need:</p>
+<ul class="govuk-list govuk-list--bullet"><li>a valid photo ID, such as a passport or driving licence</li></ul>
+<p class="govuk-body">We will send a link to the email addresses provided for each transferee and personal representative.</p>
+<p class="govuk-body">You will have ${ID_VERIFICATION_DAYS} days to verify your ID. Once everyone has verified their ID, you can send the application.</p>
+<h2 class="govuk-heading-m">Identity checks</h2>
+<ul class="govuk-task-list">
+${people.map((p) => `<li class="govuk-task-list__item">
+  <div class="govuk-task-list__name-and-hint"><strong>${esc(p.name)}</strong><div class="govuk-task-list__hint">${p.role} – ${esc(p.email)}</div></div>
+  <div class="govuk-task-list__status">${tag}</div>
+</li>`).join('')}
+</ul>
+${s.idvComplete ? '' : `<form novalidate data-action="idv">${button('Mark everyone’s identity as confirmed', { secondary: true })}</form>`}
+<form novalidate>${button('Continue')}</form>`;
+  },
+  save: () => {},
+  next: () => 'check-as1'
+};
+
+/* 16. Check your assent form — whole AS1 shown as a document */
+P['check-as1'] = {
+  title: 'Check your assent form',
+  wide: true,
+  printAS1: true,
+  render: (s) => {
+    const changed = s.as1Changed;
+    if (changed) { s.as1Changed = false; saveState(s); }
+    return `<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
+${changed ? `<div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="as1-updated-title">
+  <div class="govuk-notification-banner__header"><h2 class="govuk-notification-banner__title" id="as1-updated-title">Success</h2></div>
+  <div class="govuk-notification-banner__content"><p class="govuk-notification-banner__heading">Your assent form has been updated</p></div></div>` : ''}
+<h1 class="govuk-heading-l">Check your assent form</h1>
+<p class="govuk-body">We’ve used your answers to fill in your AS1 assent form.</p>
+<p class="govuk-body">Check the form carefully. This is the document you will print and sign to transfer the property.</p>
+<p class="govuk-body">Some of the wording on the form is different from the questions you answered because the AS1 uses the wording required for the legal document.</p>
+</div></div>
+<div class="as1-frame" role="region" aria-label="Your AS1 assent form" tabindex="0">
+  <div class="as1-scale">${as1Html(s)}</div>
+</div>
+<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
+<h2 class="govuk-heading-m">Is anything wrong with your assent form?</h2>
+<p class="govuk-body">Go back to your answers to make a change. We’ll update your assent form automatically.</p>
+<div class="govuk-button-group">
+  ${button('Change my answers', { href: route('check-answers'), secondary: true })}
+  ${button('Everything is correct', { href: route('print') })}
+</div>
+</div></div>`;
+  },
+  after: fitAS1
+};
+
+/* Consolidated check your answers (reached from "Change my answers") */
+P['check-answers'] = {
+  title: 'Check your answers',
+  render: (s) => {
+    const e = eff(s);
+    const R = 'check-answers';
+    const ch = (page, params, vh) => [{ href: route(page, { ...(params || {}), return: R }), text: 'Change', vh }];
+    const yn = (v) => radioLabel.yesno[v];
+
+    const eligRows = [
+      ['england', 'q-england', 'Is the property in England or Wales?'],
+      ['registered', 'q-registered', 'Is the land or property registered with HM Land Registry?'],
+      ['soleOwner', 'q-sole-owner', 'Was the person who died the only registered owner?'],
+      ['grant', 'q-grant', 'Has a grant of probate or letters of administration been issued for the person who has died?'],
+      ['grantEW', 'q-grant-ew', 'Was the grant of probate or letters of administration issued in England or Wales?'],
+      ['whole', 'q-whole', 'Are you applying to assent (transfer) the whole of the registered title(s)?']
+    ].map(([k, pg, label]) => ({ key: label, value: yn(e.elig[k]), actions: ch(pg, null, label) }));
+
+    const deceased = [
+      { key: 'Full name of the person who has died', value: esc(e.deceasedName), actions: ch('deceased-name', null, 'full name of the person who has died') },
+      { key: 'Grant of probate or letters of administration', value: esc(e.grantFile), actions: ch('upload-grant', null, 'grant of probate or letters of administration') }
+    ];
+
+    const propCards = e.properties.map((p, i) => {
+      const real = s.properties.some((x) => x.id === p.id);
+      const ts = e.titlesFor(p.id);
+      const rows = [
+        { key: 'Address of land or property', value: lines(p.address), actions: ch('property-address', real ? { id: p.id } : null, `address of property ${i + 1}`) },
+        { key: 'Title number', value: e.hasTitleNumbers === 'no' ? 'Not provided' : (ts.length ? esc(ts[0].number) : 'Not added'),
+          actions: e.hasTitleNumbers === 'no' ? ch('title-intro', null, 'title number') : ch('title-number', { property: p.id }, `title number for property ${i + 1}`) }
+      ];
+      return summaryCard(`Property ${i + 1}`, real ? [{ href: route('remove', { type: 'property', id: p.id, back: R }), text: 'Remove', vh: `property ${i + 1}` }] : [], summaryList(rows));
+    }).join('');
+
+    const trCards = e.transferees.map((t, i) => {
+      const real = s.transferees.some((x) => x.id === t.id);
+      const id = real ? t.id : null;
+      const rows = [
+        { key: 'Name', value: esc(t.name), actions: ch('transferee-name', id ? { id } : null, `transferee ${i + 1} name`) },
+        { key: 'Address for service', value: lines(t.address), actions: ch('transferee-address', id ? { id } : null, `transferee ${i + 1} address for service`) }
+      ];
+      if (t.additional) rows.push({ key: 'Additional address for service', value: lines(t.additional), actions: ch('transferee-address', { id }, `transferee ${i + 1} additional address for service`) });
+      rows.push({ key: 'Email address', value: esc(t.email), actions: ch('transferee-email', id ? { id } : null, `transferee ${i + 1} email address`) });
+      return summaryCard(`Transferee ${i + 1}`, real ? [{ href: route('remove', { type: 'transferee', id: t.id, back: R }), text: 'Remove', vh: `transferee ${i + 1}` }] : [], summaryList(rows));
+    }).join('');
+
+    const prCards = e.prs.map((p, i) => {
+      const real = s.prs.some((x) => x.id === p.id);
+      const id = real ? p.id : null;
+      return summaryCard(`Personal representative ${i + 1}`, real ? [{ href: route('remove', { type: 'pr', id: p.id, back: R }), text: 'Remove', vh: `personal representative ${i + 1}` }] : [], summaryList([
+        { key: 'Name', value: esc(p.name), actions: ch('pr-name', id ? { id } : null, `personal representative ${i + 1} name`) },
+        { key: 'Email address', value: esc(p.email), actions: ch('pr-email', id ? { id } : null, `personal representative ${i + 1} email address`) }
+      ]));
+    }).join('');
+
+    return `${flashBanner(s)}
+<h1 class="govuk-heading-l">Check your answers</h1>
+<p class="govuk-body">When you change an answer, we’ll update your assent form automatically.</p>
+
+<h2 class="govuk-heading-m">About the application</h2>
+${summaryList(eligRows)}
+
+<h2 class="govuk-heading-m">The person who has died</h2>
+${summaryList(deceased)}
+
+<h2 class="govuk-heading-m">Properties and title numbers</h2>
+${summaryList([{ key: 'Do you have the title number(s) of the land or property of the person who has died?', value: yn(e.hasTitleNumbers), actions: ch('title-intro', null, 'whether you have the title numbers') }])}
+${propCards}
+<p class="govuk-body"><a class="govuk-link" href="${route('property-address', { seq: 1, return: R })}">Add another property</a></p>
+
+<h2 class="govuk-heading-m">Transferees</h2>
+${trCards}
+${e.transferees.length < MAX_TRANSFEREES && s.transferees.length < MAX_TRANSFEREES ? `<p class="govuk-body"><a class="govuk-link" href="${route('transferee-name', { seq: 1, return: R })}">Add another transferee</a></p>` : ''}
+
+<h2 class="govuk-heading-m">Payment</h2>
+${summaryList([{ key: 'Application fee', value: `£${PROTOTYPE_FEE_AMOUNT} – ${s.paid ? 'paid' : 'not paid'}`, actions: [] }])}
+
+<h2 class="govuk-heading-m">How the property will be held and transferred</h2>
+${summaryList([
+  { key: 'How will the transferees hold the property?', value: radioLabel.trust[e.trust], actions: ch('trust', null, 'how the transferees will hold the property') },
+  { key: 'Title guarantee', value: radioLabel.guarantee[e.guarantee], actions: ch('guarantee', null, 'title guarantee') },
+  { key: 'Additional provisions', value: e.provisions ? lines(e.provisions) : 'None', actions: ch('provisions', null, 'additional provisions') }
+])}
+
+<h2 class="govuk-heading-m">Personal representatives</h2>
+${prCards}
+<p class="govuk-body"><a class="govuk-link" href="${route('pr-name', { seq: 1, return: R })}">Add another personal representative</a></p>
+
+<h2 class="govuk-heading-m">Your details</h2>
+${summaryList([
+  { key: 'Full name', value: esc(e.applicant.name), actions: ch('your-name', null, 'your full name') },
+  { key: 'Email address', value: esc(e.applicant.email), actions: ch('your-email', null, 'your email address') },
+  { key: 'Phone number', value: esc(e.applicant.phone), actions: ch('your-phone', null, 'your phone number') },
+  { key: 'Are you named on the grant of probate or letters of administration?', value: yn(e.applicant.named), actions: ch('named-on-grant', null, 'whether you are named on the grant') }
+])}
+
+<h2 class="govuk-heading-m">Identity verification</h2>
+${summaryList([{ key: 'Status', value: s.idvComplete ? 'Identity confirmed for everyone' : 'Not started', actions: [] }])}
+
+${button('Return to your assent form', { href: route('check-as1') })}`;
+  }
+};
+
+/* 17. Print the AS1 */
+P.print = {
+  title: 'Print your assent form',
+  printAS1: true,
+  render: () => `<h1 class="govuk-heading-l">Print your assent form</h1>
+<p class="govuk-body">You must print your assent form before it can be signed.</p>
+<p class="govuk-body">The printed form will only include your completed AS1.</p>
+<div class="govuk-button-group">
+  ${button('Print your assent form', { type: 'button', id: 'do-print', secondary: true })}
+  ${button('Download a printable copy', { type: 'button', id: 'do-download', secondary: true })}
+</div>
+${button('Continue to signing instructions', { href: route('sign') })}`,
+  after: () => {
+    document.getElementById('do-print').addEventListener('click', () => window.print());
+    document.getElementById('do-download').addEventListener('click', downloadAS1);
+  }
+};
+
+/* 18. Print and sign — Mural screenshot 21 (wording used exactly) */
+P.sign = {
+  title: 'Print and sign',
+  render: () => `<h1 class="govuk-heading-l">Print and sign</h1>
+<p class="govuk-body">All personal representatives must sign the form, using the following words:</p>
+<div class="govuk-inset-text app-sign-wording">
+  <p class="govuk-body">Signed {as a deed} by <span class="app-sign-wording__blank">__________</span> (full name of personal representative)</p>
+  <p class="govuk-body"><span class="app-sign-wording__blank">__________</span> (signature)</p>
+  <p class="govuk-body">In the presence of:</p>
+  <p class="govuk-body"><span class="app-sign-wording__blank">__________</span> (signature of witness)</p>
+  <p class="govuk-body"><span class="app-sign-wording__blank">__________</span> (print name and address of witness)</p>
+</div>
+<p class="govuk-body">Note: The words ‘as a deed’ may be omitted.</p>
+<p class="govuk-body">If there is more than one transferee, or additional provisions added, the transferees must also sign.</p>
+<h2 class="govuk-heading-m">Who can be a witness?</h2>
+<p class="govuk-body">The witness should be independent, and preferably someone who knows you well and could confirm you did sign the assent if necessary.</p>
+<p class="govuk-body">One person may witness more than one signature but must sign and complete the details below every signature witnessed.</p>
+${button('Continue', { href: route('send') })}`
+};
+
+/* 19. Send the application — Mural screenshot 22 */
+P.send = {
+  title: 'Send the application to HM Land Registry',
+  render: () => `<h1 class="govuk-heading-l">Send the application to HM Land Registry</h1>
+<p class="govuk-body">Send your completed form with an official copy of the probate or letters of administration to:</p>
+<p class="govuk-body">HM Land Registry Citizen Centre<br>PO Box 7806 Bilston WV1 9QR</p>
+<p class="govuk-body">You will receive an email when we receive the application.</p>`
+};
+
+/* ---------------------------------------------------------------------
+   AS1 RENDERER
+   Source: AS1__2026-11-23_.doc (Form AS1, © Crown copyright (ref: LR/HO)
+   11/26). The form itself (header, introduction, panel wording, warning)
+   is reproduced verbatim in the original panel order.
+   The left-hand guidance column has been rewritten in plain English, as
+   requested, and each panel shows the service question that fills it.
+   Applicant answers appear in a typewriter face.
+   --------------------------------------------------------------------- */
+function as1Html(s) {
+  const e = eff(s);
+  const fill = (html) => (html ? `<div class="as1-fill">${html}</div>` : '');
+  const box = (on) => `<span class="as1-box" aria-hidden="true">${on ? 'X' : ''}</span><span class="govuk-visually-hidden">${on ? '(selected)' : '(not selected)'}</span>`;
+  const linkTxt = (t) => `<span class="as1-link">${t}</span>`;
+  const panel = (no, body, { first = false, open = false, cls = '' } = {}) =>
+    `<div class="as1-panel${first ? ' as1-panel--first' : ''}${cls ? ' ' + cls : ''}"${open ? ' style="border-bottom-width:0"' : ''}><div class="as1-panel__no">${no}</div><div class="as1-panel__body">${body}</div></div>`;
+  const row = (guide, panelHtml) => `<div class="as1-row"><div class="as1-guide">${guide}</div>${panelHtml}</div>`;
+
+  // Guidance helpers: the service question(s) that fill a panel
+  const from = (...qs) => `<p class="as1-guide__from">Filled in from your answer to:</p>${qs.map((x) => `<p class="as1-guide__q">‘${x}’</p>`).join('')}`;
+  const notFilled = (t) => `<p class="as1-guide__from">${t}</p>`;
+
+  const multipleTransferees = e.transferees.length > 1;
+  const titlesText = e.hasTitleNumbers === 'no' ? '' : e.titles.map((t) => esc(t.number)).join(', ');
+  const propText = e.properties.map((p) => esc(oneLine(p.address))).join('<br>');
+  const prText = e.prs.map((p) => esc(p.name)).join('<br>');
+  const trText = e.transferees.map((t) => esc(t.name)).join('<br>');
+  const addrText = e.transferees.map((t) => {
+    const parts = [esc(oneLine(t.address))];
+    if (t.additional) parts.push(esc(oneLine(t.additional)));
+    parts.push(esc(t.email));
+    return `<div style="margin-bottom:1.5mm">${esc(t.name)}:<br>${parts.join('<br>')}</div>`;
+  }).join('');
+
+  const companySubPR = `<p class="as1-u">For UK incorporated companies/LLPs</p>
+<p>Registered number of company or limited liability partnership including any prefix:</p><div class="as1-gap"></div>`;
+  const overseasSub = (terr) => `<p class="as1-u">For overseas entities</p>
+<p>(a) ${terr}</p><div class="as1-gap"></div>
+<p>(b) Overseas entity ID issued by Companies House, including any prefix:</p><div class="as1-gap"></div>
+<p>(c) Where the entity is a company with a place of business in the United Kingdom, the registered number, if any, issued by Companies House, including any prefix:</p><div class="as1-gap"></div>`;
+
+  const companyGuide = (who) => `${notFilled('This is not asked in the online service.')}
+<p>Only fill this in if ${who} is a company or a limited liability partnership (LLP). Write its registered number, including any letters at the start.</p>`;
+  const overseasGuide = (who) => `${notFilled('This is not asked in the online service.')}
+<p>Only fill this in if ${who} is an overseas entity. This means a company or organisation set up outside the UK.</p>
+<p>Write the overseas entity ID that Companies House gave it. If it does not need an ID, you can write ‘not required’.</p>
+<p>For more information, read ${linkTxt('practice guide 78: overseas entities')}.</p>`;
+
+  const page1 = `<section class="as1-page" aria-label="AS1 page 1">
+<div class="as1-header">
+  <div>
+    <div class="as1-header__org">HM Land Registry</div>
+    <div class="as1-header__title">Assent of whole of registered title(s) by personal representative(s)</div>
+  </div>
+  <div class="as1-header__code">AS1</div>
+</div>
+<div class="as1-intro">
+  <p><strong>Any parts of the form that are not typed should be completed in black ink and in block capitals.</strong></p>
+  <p>If you need more room than is provided for in a panel, and your software allows, you can expand any panel in the form. Alternatively use continuation sheet CS and attach it to this form.</p>
+  <p>For information on how HM Land Registry processes your personal information, see our ${linkTxt('Personal Information Charter')}.</p>
+</div>
+${row(`${from('Enter the title number')}
+<p>The title number is the unique number HM Land Registry gives to a property or piece of land. If there is more than one, they are all listed here.</p>`,
+    panel('1', `<p class="as1-panel__q">Title number(s) of the property:</p>${fill(titlesText)}`, { first: true }))}
+${row(`${from('What’s the address of the land or property?')}
+<p>The address of the property, including the postcode if it has one. If the land does not have an address, a description is used instead, for example ‘land adjoining 2 Acacia Avenue’.</p>`,
+    panel('2', `<p class="as1-panel__q">Property:</p>${fill(propText)}`, { cls: 'as1-tall-2' }))}
+${row(`${notFilled('Leave this blank until everyone has signed.')}
+<p>Write the date here on the day the property is transferred. Do not add the date until everyone has signed the form and their signatures have been witnessed.</p>`,
+    panel('3', `<p class="as1-panel__q">Date:</p><div class="as1-blank-area"></div>`))}
+${row(`${from('What’s the full name of the person who has died?')}
+<p>The full name of the person who has died.</p>`,
+    panel('4', `<p class="as1-panel__q">Name of deceased proprietor:</p>${fill(esc(e.deceasedName))}`, { cls: 'as1-tall-4' }))}
+${row(`${from('Personal representative’s name')}
+<p>The full names of <strong>all</strong> the personal representatives. These are the people named on the grant of probate or letters of administration who are transferring the property.</p>`,
+    panel('5', `<p class="as1-panel__q">Personal representative of deceased proprietor:</p>${fill(prText)}`, { open: true, cls: 'as1-tall-5' }))}
+${row(companyGuide('a personal representative'), panel('', companySubPR, { open: true }))}
+${row(overseasGuide('a personal representative'), panel('', overseasSub('Territory of incorporation or formation:')))}
+</section>`;
+
+  const page2 = `<section class="as1-page" aria-label="AS1 page 2">
+${row(`${from('Transferee’s name')}
+<p>The full names of <strong>all</strong> the people the property is being transferred to. They will be shown on the register as the new owners.</p>`,
+    panel('6', `<p class="as1-panel__q">Transferee for entry in the register:</p>${fill(trText)}`, { first: true, open: true, cls: 'as1-tall-6' }))}
+${row(`${companyGuide('a transferee')}
+<p>If the transferee is a company set up outside the UK, you must also send either a certificate in Form 7 or a certified copy of its constitution in English or Welsh, or other evidence allowed by rule 183 of the Land Registration Rules 2003. You do not need to do this if the company already has an arrangement with HM Land Registry.</p>`,
+    panel('', companySubPR, { open: true }))}
+${row(overseasGuide('a transferee'), panel('', overseasSub('Territory of incorporation:')))}
+${row(`${from('Transferee’s address for service', 'Additional address for service (optional)', 'Transferee’s email address')}
+<p>The addresses HM Land Registry will use to contact each transferee. They will be shown on the register.</p>
+<p>Each transferee can give up to 3 addresses. One must be a postal address, in the UK or abroad, including the postcode if there is one. You can use a ‘care of’ address. The others can be a postal address, a UK DX box number or an email address.</p>`,
+    panel('7', `<p class="as1-panel__q">Transferee’s intended address(es) for service for entry in the register:</p>${fill(addrText)}`, { cls: 'as1-tall-7' }))}
+${row(`${notFilled('You do not need to fill this in.')}
+<p>This is a standard statement. It confirms that the personal representative is transferring the property to the transferee.</p>`,
+    panel('8', '<p class="as1-panel__q">The personal representative transfers the property to the transferee</p>'))}
+${row(`${from('Title guarantees')}
+<p>The ‘X’ shows the type of title guarantee you chose.</p>`,
+    panel('9', `<p class="as1-panel__q">The personal representative transfers with</p>
+<div class="as1-check">${box(e.guarantee === 'full')}<span>full title guarantee</span></div>
+<div class="as1-check">${box(e.guarantee === 'limited')}<span>limited title guarantee</span></div>`, { open: true }))}
+${row(`<p>If you need to make any changes to the title guarantee, write them in the space opposite. If you are not sure, get advice from a solicitor or other legal adviser.</p>`, panel('', '<div class="as1-tall-9"></div>'))}
+</section>`;
+
+  const t = multipleTransferees ? e.trust : '';
+  const page3 = `<section class="as1-page" aria-label="AS1 page 3">
+${row(`${from('How will the transferees hold the property?')}
+<p>This is only filled in if the property is being transferred to more than one person. The ‘X’ shows how they will own the property together.</p>`,
+    panel('10', `<p class="as1-panel__q">Declaration of trust. The transferee is more than one person and</p>
+<div class="as1-check">${box(t === 'joint')}<span>they are to hold the property on trust for themselves as joint tenants</span></div>
+<div class="as1-check">${box(t === 'common')}<span>they are to hold the property on trust for themselves as tenants in common in equal shares</span></div>
+<div class="as1-check">${box(t === 'trust')}<span>they are to hold the property on trust:</span></div>`, { first: true, open: true }))}
+${row(`<p>If the third box is marked, write the details of the trust in the space opposite.</p>
+<p>HM Land Registry will add a restriction (called a Form A restriction) to the register <strong>unless</strong>:</p>
+<ul>
+  <li>the first box is marked</li>
+  <li>the third box is marked and the details of the trust show the transferees will hold the property for themselves alone as joint tenants</li>
+  <li>a form JO sent with this application shows the transferees will hold the property for themselves alone as joint tenants</li>
+</ul>
+<p>For more information, read ${linkTxt('Joint property ownership')} and ${linkTxt('practice guide 24: private trusts of land')} on GOV.UK.</p>`, panel('', '<div class="as1-tall-10"></div>'))}
+${row(`${from('Additional provisions (optional)')}
+<p>Any extra agreements or promises (covenants) between the personal representatives and the transferees. This box can also include any other statements, certificates or applications that need to be part of the transfer.</p>
+<p>If a conveyancer is helping you, they can include this certificate instead of sending the documents it mentions:</p>
+<p>“I am the applicant’s conveyancer and certify that I am holding the original or a certified or office copy of the grant of probate, letters of administration or court order. I confirm that the grant of probate, letters of administration or court order was granted in the United Kingdom.”</p>`,
+    panel('11', `<p class="as1-panel__q">Additional provisions</p>${fill(e.provisions ? lines(e.provisions) : '')}`, { cls: 'as1-tall-11' }))}
+</section>`;
+
+  const page4 = `<section class="as1-page" aria-label="AS1 page 4">
+${row(`${notFilled('Sign this box by hand after you print the form.')}
+<p><strong>Who must sign</strong></p>
+<ul>
+  <li>every personal representative</li>
+  <li>every transferee, if there is more than one transferee and box 10 is filled in</li>
+  <li>every transferee, if box 11 includes promises or statements by the transferees, or an application by them (for example for a restriction)</li>
+</ul>
+<p><strong>What to write</strong></p>
+<p>Each person should sign in front of a witness, using these words:</p>
+<p>Signed as a deed by (full name) (signature)<br>In the presence of: (signature of witness) (print name and address of witness)</p>
+<p>The words ‘as a deed’ may be left out.</p>
+<p><strong>Who can be a witness</strong></p>
+<p>The witness should be independent, and preferably someone who knows the person signing well and could confirm they signed if needed.</p>
+<p>One person can witness more than one signature, but they must sign and add their name and address under every signature they witness.</p>
+<p>For examples of how to sign, read ${linkTxt('practice guide 8: execution of deeds')}.</p>
+<p>When everyone has signed, add the date in box 3.</p>`,
+    panel('12', `<p class="as1-panel__q">Execution</p>`, { first: true, cls: 'as1-tall-12' }))}
+<div class="as1-warning">
+  <p style="margin-bottom:0">WARNING</p>
+  <p>If you dishonestly enter information or make a statement that you know is, or might be, untrue or misleading, and intend by doing so to make a gain for yourself or another person, or to cause loss or the risk of loss to another person, you may commit the offence of fraud under section 1 of the Fraud Act 2006, the maximum penalty for which is 10 years’ imprisonment or an unlimited fine, or both.</p>
+  <p>Failure to complete this form with proper care may result in a loss of protection under the Land Registration Act 2002 if, as a result, a mistake is made in the register.</p>
+  <p>Under section 66 of the Land Registration Act 2002 most documents (including this form) kept by the registrar relating to an application to the registrar or referred to in the register are open to public inspection and copying. If you believe a document contains prejudicial information, you may apply for that part of the document to be made exempt using Form EX1, under rule 136 of the Land Registration Rules 2003.</p>
+</div>
+<div class="as1-copyright">© Crown copyright (ref: LR/HO) 11/26</div>
+</section>`;
+
+  return `<article class="as1" lang="en">${page1}${page2}${page3}${page4}</article>`;
+}
+
+/* Scale the A4 sheets to fit narrow screens (screen only; print is 1:1) */
+function fitAS1() {
+  const frame = document.querySelector('.as1-frame');
+  const scaler = frame && frame.querySelector('.as1-scale');
+  if (!scaler) return;
+  const apply = () => {
+    scaler.style.zoom = '';
+    const pageW = 210 * 96 / 25.4; // A4 width in CSS px
+    const cs = getComputedStyle(frame);
+    const avail = frame.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const z = Math.min(1, avail / pageW);
+    if (z < 1) scaler.style.zoom = String(z);
+  };
+  apply();
+  window.removeEventListener('resize', window.__fitAS1 || (() => {}));
+  window.__fitAS1 = apply;
+  window.addEventListener('resize', apply);
+}
+
+/* Download a clean, standalone printable copy of the completed AS1 */
+function collectAS1Css() {
+  let css = '';
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules;
+    try { rules = sheet.cssRules; } catch (e) { continue; }
+    for (const r of Array.from(rules)) {
+      const t = r.cssText;
+      if (/\.as1|@page/.test(t) && !/as1-frame|as1-scale|as1-print-root|body\s*>/.test(t)) css += t + '\n';
+    }
+  }
+  return css;
+}
+function downloadAS1() {
+  const s = loadState();
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AS1 – Assent of whole of registered title(s) by personal representative(s)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;background:#e8e8e8}
+.govuk-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+${collectAS1Css()}
+.as1-page{margin:20px auto}
+@media print{html,body{background:#fff}.as1-page{margin:0;box-shadow:none;break-after:page;page-break-after:always}.as1-page:last-child{break-after:auto;page-break-after:auto}.as1-link{color:#000}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>${as1Html(s)}</body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'AS1-assent-form.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------------------------------------------------------------------
+   ROUTER
+   --------------------------------------------------------------------- */
+function parseHash() {
+  const h = (location.hash || '#/start').replace(/^#\/?/, '');
+  const [name, qs] = h.split('?');
+  const q = {};
+  (qs || '').split('&').filter(Boolean).forEach((pair) => {
+    const i = pair.indexOf('=');
+    const k = decodeURIComponent(i < 0 ? pair : pair.slice(0, i));
+    q[k] = i < 0 ? '' : decodeURIComponent(pair.slice(i + 1));
+  });
+  return { name: name || 'start', q };
+}
+const go = (r) => { location.hash = '#/' + r.replace(/^#?\/?/, ''); };
+
+function handleRemove(s, q) {
+  const label = { property: 'Property removed', title: 'Title number removed', transferee: 'Transferee removed', pr: 'Personal representative removed' };
+  if (q.type === 'property') { s.properties = s.properties.filter((p) => p.id !== q.id); s.titles = s.titles.filter((t) => t.propertyId !== q.id); }
+  if (q.type === 'title') s.titles = s.titles.filter((t) => t.id !== q.id);
+  if (q.type === 'transferee') s.transferees = s.transferees.filter((t) => t.id !== q.id);
+  if (q.type === 'pr') s.prs = s.prs.filter((p) => p.id !== q.id);
+  s.flash = label[q.type] || 'Removed';
+  s.as1Changed = true;
+  saveState(s);
+  location.replace('#/' + (q.back || 'start'));
+}
+
+/* ---------------------------------------------------------------------
+   PAGE SHELL (from the govuk-html-prototype template)
+   --------------------------------------------------------------------- */
+const SERVICE_NAME = 'Apply to transfer property to a beneficiary';
+
+/* One entry per screen. The All screens index is built from this. */
+const SCREENS = [
+  ['start', 'Start page'],
+  ['q-england', 'Is the property in England or Wales?'], ['out-england', 'You cannot use this form (not in England or Wales)'],
+  ['q-registered', 'Registered property or land'], ['out-registered', 'You cannot use this form (not registered)'],
+  ['q-sole-owner', 'Was the person who died the only registered owner?'], ['out-sole-owner', 'You cannot use this form (joint owner)'],
+  ['q-grant', 'Has a grant of probate or letters of administration been issued?'], ['out-grant', 'You cannot use this form (no grant)'],
+  ['q-grant-ew', 'Was the grant issued in England or Wales?'], ['out-grant-ew', 'You cannot use this form (grant not issued in England or Wales)'],
+  ['q-whole', 'Are you applying to assent (transfer) the whole of the registered title(s)?'], ['out-whole', 'You cannot use this form (not the whole title)'],
+  ['deceased-name', 'What’s the full name of the person who has died?'],
+  ['upload-grant', 'Upload grant of probate or letters of administration'],
+  ['property-address', 'Address of land or property'], ['properties', 'Properties added'],
+  ['title-intro', 'Title number'], ['out-title-number', 'You need the title number (no title number)'], ['title-number', 'Enter the title number'], ['titles', 'Check the title numbers'],
+  ['transferee-name', 'Transferee details'], ['transferee-address', 'Transferee’s address for service'], ['transferee-email', 'Transferee’s email address'], ['transferee-check', 'Check the transferee’s details'],
+  ['pay-fee', 'Pay the application fee'], ['pay-details', 'Payment details'], ['pay-check', 'Check your payment'], ['pay-confirmation', 'Payment complete'],
+  ['trust', 'Declaration of trust'], ['guarantee', 'Title guarantees'], ['provisions', 'Additional provisions (optional)'],
+  ['pr-name', 'Personal representative details'], ['pr-email', 'Personal representative’s email address'], ['pr-check', 'Check the personal representative’s details'],
+  ['your-name', 'Your details'], ['your-email', 'What’s your email address?'], ['your-phone', 'What’s your phone number?'], ['named-on-grant', 'Are you named on the grant of probate or letters of administration?'],
+  ['identity', 'Identity verification'],
+  ['check-as1', 'Check your assent form'], ['check-answers', 'Check your answers'],
+  ['print', 'Print your assent form'], ['sign', 'Print and sign'], ['send', 'Send the application to HM Land Registry']
+];
+
+P['all-screens'] = {
+  title: 'All screens',
+  back: false,
+  render: () => `<h1 class="govuk-heading-l">All screens</h1>
+<ul class="ref-index">${SCREENS.map(([k, t]) => `<li><a href="#/${k}">${esc(t)}</a></li>`).join('')}</ul>
+<button type="button" class="govuk-button govuk-button--secondary" id="reset-all">Clear all answers</button>`,
+  after: () => {
+    document.getElementById('reset-all').addEventListener('click', () => { resetState(); go('start'); });
+  }
+};
+
+function renderChrome(inner, page) {
+  return '<header class="govuk-header" role="banner"><div class="govuk-header__container">'
+    + '<a href="#/start" class="govuk-header__homepage-link">' + LOGO + '</a></div></header>'
+    + '<div class="service-nav"><div class="service-nav__wrapper">'
+    + '<span class="service-nav__name">' + esc(SERVICE_NAME) + '</span></div></div>'
+    + '<div class="govuk-phase-banner"><div class="govuk-phase-banner__wrapper">'
+    + '<span class="govuk-phase-banner__tag">Prototype</span><span>This is not a real service.</span>'
+    + '<span class="phase-actions"><a href="#/all-screens">All screens</a>'
+    + '<a href="#" id="load-example">Load example answers</a></span></div></div>'
+    + '<div class="govuk-width-container"><main class="govuk-main-wrapper" id="main" tabindex="-1">'
+    + (page.back === false ? '' : '<a href="#" class="govuk-back-link" id="back-link">Back</a>')
+    + (page.wide ? inner : '<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">' + inner + '</div></div>')
+    + '</main></div>';
+}
+
+let lastRoute = null;
+function render() {
+  if (!location.hash) { location.replace('#/all-screens'); return; }
+  const { name, q } = parseHash();
+  const s = loadState();
+  if (name === 'remove') return handleRemove(s, q);
+  const page = P[name] || P['all-screens'];
+  if (page.guard) { const g = page.guard(s, q); if (g) { location.replace('#/' + g); return; } }
+
+  document.title = `${page.title} – ${SERVICE_NAME} – GOV.UK`;
+  document.getElementById('app').innerHTML = renderChrome(page.render(s, q), page);
+  const main = document.getElementById('main');
+
+  // Print-only AS1 copy
+  const pr = document.getElementById('as1-print-root');
+  if (page.printAS1) { pr.innerHTML = as1Html(loadState()); document.body.classList.add('has-as1-print'); }
+  else { pr.innerHTML = ''; document.body.classList.remove('has-as1-print'); }
+
+  // Forms
+  main.querySelectorAll('form').forEach((form) => {
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const st = loadState();
+      if (form.dataset.action === 'idv') { st.idvComplete = true; saveState(st); render(); return; }
+      if (!page.next) return;
+      const fd = new FormData(form);
+      page.save && page.save(fd, st, q);
+      let nxt = page.next(st, q);
+      const isOut = /^out-/.test(nxt);
+      if (q.return && !isOut) {
+        const add = (r, seq) => r + (r.includes('?') ? '&' : '?') + (seq ? 'seq=1&' : '') + 'return=' + encodeURIComponent(q.return);
+        if (page.keepReturnWhen) {
+          nxt = page.keepReturnWhen(st, q) ? add(nxt, true) : q.return;
+        } else if (q.seq) {
+          nxt = add(nxt, !page.seqEnd);
+        } else {
+          nxt = q.return;
+        }
+        if (/check-answers/.test(q.return)) st.as1Changed = true;
+      }
+      saveState(st);
+      go(nxt);
+    });
+  });
+
+  const back = document.getElementById('back-link');
+  if (back) back.addEventListener('click', (ev) => { ev.preventDefault(); if (history.length > 1) history.back(); else go('start'); });
+  document.getElementById('load-example').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    saveState(exampleState());
+    if (location.hash === '#/check-as1') render(); else go('check-as1');
+  });
+  page.after && page.after();
+
+  // Move focus to the heading on page change (not on first load)
+  if (lastRoute !== null && lastRoute !== location.hash) {
+    window.scrollTo(0, 0);
+    const h1 = main.querySelector('h1');
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.style.outline = 'none'; h1.focus({ preventScroll: true }); }
+  }
+  lastRoute = location.hash;
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', () => {
+  // Skip link: move focus to <main> without changing the route
+  document.querySelector('.govuk-skip-link').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const m = document.getElementById('main'); if (m) m.focus();
+  });
+  render();
+});
+
+</script>
+</body>
+</html>
