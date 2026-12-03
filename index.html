@@ -388,9 +388,12 @@ function blankState() {
     provisions: '',
     prs: [],                 // {id, name, email}
     applicant: { name: '', email: '', phone: '', named: '' },
+    applicantIs: [],         // which named people the applicant is: 'pr:<id>' | 'tr:<id>' | 'none'
     idvComplete: false,
     flash: null,
-    as1Changed: false
+    formError: null,
+    as1Changed: false,
+    app: null                // the submitted application (simulated), see AFTER SUBMISSION
   };
 }
 
@@ -516,6 +519,7 @@ function exampleState() {
     { id: 'pr-2', name: 'Owen Sample', email: 'owen.sample@example.com' }
   ];
   s.applicant = { name: 'Ruth Example', email: 'ruth.example@example.com', phone: '01632 960123', named: 'yes' };
+  s.applicantIs = ['pr-1'];
   s.idvComplete = false;
   return s;
 }
@@ -646,36 +650,35 @@ P.start = {
   <li>a third party, for example someone buying the property</li>
 </ul>
 <p class="govuk-body">Transferring the property to the beneficiary is legally called assent. You can fill out the application form online or by hand.</p>
-<p class="govuk-body">All application forms must be printed, signed and posted to HM Land Registry. They are legal documents and must be signed and witnessed before we can process them.</p>
+<p class="govuk-body">If you apply online, the personal representatives sign the application online. You do not need to print or post anything.</p>
 
 <h2 class="govuk-heading-l">Online service</h2>
 <p class="govuk-body">The online service helps you make an application to legally transfer ownership from the person who has died to the beneficiary or beneficiaries.</p>
 
 <h3 class="govuk-heading-m">Steps to make an application online</h3>
 <ol class="govuk-list govuk-list--number">
-  <li>Fill out the application form online and pay the relevant fee</li>
-  <li>Print the completed application form</li>
-  <li>Verify personal representatives' and transferees' identities through One Login</li>
-  <li>Make sure every personal representative and transferee signs the form, with witnesses</li>
-  <li>Post the signed form to HM Land Registry to be processed</li>
+  <li>Fill out the application form online, pay the relevant fee and submit it</li>
+  <li>Everyone named in the application verifies their identity through One Login – we’ll email them</li>
+  <li>The personal representatives check and sign the application online</li>
+  <li>We send the application to HM Land Registry to be processed</li>
 </ol>
 
 <h3 class="govuk-heading-m">Before you start</h3>
 <p class="govuk-body">HM Land Registry is trialling One Login to verify customers' identities when applying to assent a property. This replaces the need for an ID1 form.</p>
-<p class="govuk-body">Each personal representative and beneficiary will be sent a link to verify their identity through One Login. This must be completed within ${ID_VERIFICATION_DAYS} days.</p>
+<p class="govuk-body">After you submit the application, everyone named in it will be sent a link to verify their identity through One Login, including you.</p>
 
 <h4 class="govuk-heading-s">What you'll need</h4>
 <ul class="govuk-list govuk-list--bullet">
   <li>the grant of probate or letters of administration for the person who has died</li>
-  <li>access to a printer, to print the completed form</li>
   <li>the fee needed for the application - you can ${extLink('use the fee structure and fee calculator', 'https://www.gov.uk/guidance/hm-land-registry-registration-services-fees')}</li>
+  <li>an email address for each personal representative and transferee</li>
   <li>a valid email address and photo ID (for example a passport or driving licence) to verify your ID using One Login</li>
 </ul>
 
 ${button('Start now', { href: route('q-england'), start: true })}
 
 <h3 class="govuk-heading-m">After you apply</h3>
-<p class="govuk-body">Once we receive your signed application form, we will send a confirmation email.</p>
+<p class="govuk-body">We’ll give you an application reference so you can check the application’s progress online. We’ll email you when it has been signed and sent for processing.</p>
 <p class="govuk-body">${extLink('Check our processing times information', 'https://www.gov.uk/guidance/hm-land-registry-processing-times')} for current waiting times.</p>
 
 <h2 class="govuk-heading-l">Other ways to apply</h2>
@@ -1167,7 +1170,7 @@ P['pr-name'] = {
 <p class="govuk-body">The personal representative is the person assenting the property. They are appointed by the grant of probate or letters of administration.</p>
 <p class="govuk-body">You can add another name on the next screen if required.</p>
 <form novalidate>
-${input({ name: 'name', label: 'Personal representative’s name', size: 'm', heading: false, hint: 'Enter their full name', value: p ? p.name : '', spellcheck: false })}
+${input({ name: 'name', label: 'Personal representative’s name', size: 'm', heading: false, hint: 'Enter their full name exactly as it appears on the grant of probate or letters of administration. We’ll check it matches when they verify their identity.', value: p ? p.name : '', spellcheck: false })}
 ${button('Continue')}</form>`;
   },
   save: (fd, s, q) => {
@@ -1244,9 +1247,9 @@ ${button('Continue')}</form>`,
 P['your-email'] = {
   title: 'What’s your email address?',
   render: (s) => `<form novalidate>
-${input({ name: 'email', label: 'What’s your email address?', hint: 'We’ll use this to contact you about this application', type: 'email', autocomplete: 'email', value: s.applicant.email, spellcheck: false })}
+${input({ name: 'email', label: 'What’s your email address?', hint: 'We’ll use this to contact you about this application and to send you a link to verify your identity', type: 'email', autocomplete: 'email', value: s.applicant.email, spellcheck: false })}
 ${button('Continue')}</form>`,
-  save: (fd, s) => { s.applicant.email = fd.get('email') || ''; },
+  save: (fd, s) => { s.applicant.email = fd.get('email') || ''; syncApplicantEmail(s); },
   next: () => 'your-phone'
 };
 P['your-phone'] = {
@@ -1263,40 +1266,45 @@ P['named-on-grant'] = {
 ${radios({ name: 'named', legend: 'Are you named on the grant of probate or letters of administration?', items: YES_NO, value: s.applicant.named })}
 ${button('Continue')}</form>`,
   save: (fd, s) => { s.applicant.named = fd.get('named') || ''; },
-  next: () => 'identity'
+  next: () => 'who-are-you'
 };
 
-/* 14. Identity verification (simulated — no GOV.UK One Login connection) */
+/* 14. Check who needs to verify their identity (before submitting) */
 P.identity = {
-  title: 'Identity verification',
+  title: 'Check who needs to verify their identity',
   render: (s) => {
-    const e = eff(s);
-    const people = [
-      ...e.transferees.map((t) => ({ name: t.name, role: 'Transferee', email: t.email })),
-      ...e.prs.map((p) => ({ name: p.name, role: 'Personal representative', email: p.email }))
-    ];
-    const tag = s.idvComplete ? '<strong class="govuk-tag govuk-tag--green">Identity confirmed</strong>' : '<strong class="govuk-tag govuk-tag--grey">Not started</strong>';
+    const people = peopleFromAnswers(s);
+    const ret = 'identity';
     return `${flashBanner(s)}
-<h1 class="govuk-heading-l">Identity verification</h1>
-<p class="govuk-body">We need to verify the identity of all transferee(s) and personal representatives(s) named in this application.</p>
-<p class="govuk-body">Each person will need a GOV.UK One Login account to verify their ID. They’ll be able to create a GOV.UK One Login account if they do not already have one.</p>
-<p class="govuk-body">They will also need:</p>
-<ul class="govuk-list govuk-list--bullet"><li>a valid photo ID, such as a passport or driving licence</li></ul>
-<p class="govuk-body">We will send a link to the email addresses provided for each transferee and personal representative.</p>
-<p class="govuk-body">You will have ${ID_VERIFICATION_DAYS} days to verify your ID. Once everyone has verified their ID, you can send the application.</p>
-<h2 class="govuk-heading-m">Identity checks</h2>
-<ul class="govuk-task-list">
-${people.map((p) => `<li class="govuk-task-list__item">
-  <div class="govuk-task-list__name-and-hint"><strong>${esc(p.name)}</strong><div class="govuk-task-list__hint">${p.role} – ${esc(p.email)}</div></div>
-  <div class="govuk-task-list__status">${tag}</div>
-</li>`).join('')}
-</ul>
-${s.idvComplete ? '' : `<form novalidate data-action="idv">${button('Mark everyone’s identity as confirmed', { secondary: true })}</form>`}
+<h1 class="govuk-heading-l">Check who needs to verify their identity</h1>
+<p class="govuk-body">Before we can process your application, everyone named below must verify their identity.</p>
+<p class="govuk-body">We’ll email each person with instructions after you submit your application.</p>
+<p class="govuk-body">Check their names and email addresses carefully.</p>
+${people.map((p) => {
+    const c = changeRoutes(p, ret);
+    return summaryCard(esc(p.name), [], summaryList([
+      { key: 'Name', value: esc(p.name), actions: [{ href: c.nameR, text: 'Change', vh: `name for ${esc(p.name)}` }] },
+      { key: 'Role', value: esc(rolesText(p.roles)), actions: p.roles.includes('applicant') ? [{ href: route('who-are-you', { return: ret }), text: 'Change', vh: 'which people you are' }] : [] },
+      { key: 'Email address', value: esc(p.email), actions: [{ href: c.emailR, text: 'Change', vh: `email address for ${esc(p.name)}` }] }
+    ]));
+  }).join('')}
 <form novalidate>${button('Continue')}</form>`;
   },
   save: () => {},
   next: () => 'check-as1'
 };
+
+/* What happens after submitting, with the agreed signing wording */
+const AFTER_SUBMIT_GUIDANCE = `<h2 class="govuk-heading-m">What happens after you submit</h2>
+<ul class="govuk-list govuk-list--bullet">
+  <li>Everyone named in the application must verify their identity. We’ll email them.</li>
+  <li>Once identity verification is complete, the personal representatives will check and sign the application online.</li>
+  <li>Everyone should agree the application is correct before signing.</li>
+</ul>
+<div class="govuk-inset-text">
+  <p class="govuk-body">Before signing, make sure all personal representatives have checked the application and agree that the information is correct.</p>
+  <p class="govuk-body">If anyone finds a mistake after someone has signed, all personal representatives will need to sign the corrected application again.</p>
+</div>`;
 
 /* 16. Check your assent form — whole AS1 shown as a document */
 P['check-as1'] = {
@@ -1312,7 +1320,7 @@ ${changed ? `<div class="govuk-notification-banner govuk-notification-banner--su
   <div class="govuk-notification-banner__content"><p class="govuk-notification-banner__heading">Your assent form has been updated</p></div></div>` : ''}
 <h1 class="govuk-heading-l">Check your assent form</h1>
 <p class="govuk-body">We’ve used your answers to fill in your AS1 assent form.</p>
-<p class="govuk-body">Check the form carefully. This is the document you will print and sign to transfer the property.</p>
+<p class="govuk-body">Check the form carefully. This is the legal document the personal representatives will sign online to transfer the property.</p>
 <p class="govuk-body">Some of the wording on the form is different from the questions you answered because the AS1 uses the wording required for the legal document.</p>
 </div></div>
 <div class="as1-frame" role="region" aria-label="Your AS1 assent form" tabindex="0">
@@ -1321,10 +1329,16 @@ ${changed ? `<div class="govuk-notification-banner govuk-notification-banner--su
 <div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
 <h2 class="govuk-heading-m">Is anything wrong with your assent form?</h2>
 <p class="govuk-body">Go back to your answers to make a change. We’ll update your assent form automatically.</p>
-<div class="govuk-button-group">
+${s.app ? `<div class="govuk-button-group">
   ${button('Change my answers', { href: route('check-answers'), secondary: true })}
-  ${button('Everything is correct', { href: route('print') })}
+  ${button('Save and return to your application', { href: route('track-corrected') })}
+</div>` : `${AFTER_SUBMIT_GUIDANCE}
+<form novalidate data-action="submit">
+<div class="govuk-button-group">
+  ${button('Submit application')}
+  ${button('Change my answers', { href: route('check-answers'), secondary: true })}
 </div>
+</form>`}
 </div></div>`;
   },
   after: fitAS1
@@ -1388,6 +1402,7 @@ P['check-answers'] = {
     return `${flashBanner(s)}
 <h1 class="govuk-heading-l">Check your answers</h1>
 <p class="govuk-body">When you change an answer, we’ll update your assent form automatically.</p>
+${s.app ? `<div class="govuk-inset-text">Your application has been submitted. If you change anything on the assent form after a personal representative has signed, every personal representative will need to sign again. If you change someone’s name, they’ll need to verify their identity again.</div>` : AFTER_SUBMIT_GUIDANCE}
 
 <h2 class="govuk-heading-m">About the application</h2>
 ${summaryList(eligRows)}
@@ -1423,13 +1438,18 @@ ${summaryList([
   { key: 'Full name', value: esc(e.applicant.name), actions: ch('your-name', null, 'your full name') },
   { key: 'Email address', value: esc(e.applicant.email), actions: ch('your-email', null, 'your email address') },
   { key: 'Phone number', value: esc(e.applicant.phone), actions: ch('your-phone', null, 'your phone number') },
-  { key: 'Are you named on the grant of probate or letters of administration?', value: yn(e.applicant.named), actions: ch('named-on-grant', null, 'whether you are named on the grant') }
+  { key: 'Are you named on the grant of probate or letters of administration?', value: yn(e.applicant.named), actions: ch('named-on-grant', null, 'whether you are named on the grant') },
+  { key: 'Are you one of the people named in this application?', value: (() => {
+      const mine = (s.applicantIs || []).filter((x) => x !== 'none');
+      const names = peopleFromAnswers(s).filter((p) => p.roles.includes('applicant')).map((p) => esc(rolesText(p.roles)));
+      return mine.length ? `Yes – ${names[0].replace(/^Applicant(, | and )/, '').toLowerCase()}` : 'No';
+    })(), actions: ch('who-are-you', null, 'whether you are one of the people named') }
 ])}
 
 <h2 class="govuk-heading-m">Identity verification</h2>
-${summaryList([{ key: 'Status', value: s.idvComplete ? 'Identity confirmed for everyone' : 'Not started', actions: [] }])}
+${summaryList([{ key: 'People who need to verify their identity', value: peopleFromAnswers(s).map((p) => esc(p.name)).join('<br>'), actions: s.app ? [] : [{ href: route('identity'), text: 'Check', vh: 'who needs to verify their identity' }] }])}
 
-${button('Return to your assent form', { href: route('check-as1') })}`;
+${s.app ? button('Save and return to your application', { href: route('track-corrected') }) : button('Return to your assent form', { href: route('check-as1') })}`;
   }
 };
 
@@ -1503,6 +1523,9 @@ function as1Html(s) {
   const notFilled = (t) => `<p class="as1-guide__from">${t}</p>`;
 
   const multipleTransferees = e.transferees.length > 1;
+  // Digital signatures and date, once the application has been submitted
+  const signed = s.app ? s.app.people.filter((p) => p.roles.includes('pr') && p.sign === 'signed') : [];
+  const sentOn = s.app && s.app.sentDay != null ? fmtDate(s.app.sentDay) : '';
   const titlesText = e.hasTitleNumbers === 'no' ? '' : e.titles.map((t) => esc(t.number)).join(', ');
   const propText = e.properties.map((p) => esc(oneLine(p.address))).join('<br>');
   const prText = e.prs.map((p) => esc(p.name)).join('<br>');
@@ -1547,9 +1570,9 @@ ${row(`${from('Enter the title number')}
 ${row(`${from('What’s the address of the land or property?')}
 <p>The address of the property, including the postcode if it has one. If the land does not have an address, a description is used instead, for example ‘land adjoining 2 Acacia Avenue’.</p>`,
     panel('2', `<p class="as1-panel__q">Property:</p>${fill(propText)}`, { cls: 'as1-tall-2' }))}
-${row(`${notFilled('Leave this blank until everyone has signed.')}
-<p>Write the date here on the day the property is transferred. Do not add the date until everyone has signed the form and their signatures have been witnessed.</p>`,
-    panel('3', `<p class="as1-panel__q">Date:</p><div class="as1-blank-area"></div>`))}
+${row(`${notFilled('Added automatically when everyone has signed.')}
+<p>The date is added when every personal representative has signed and the application is sent to HM Land Registry.</p>`,
+    panel('3', `<p class="as1-panel__q">Date:</p>${sentOn ? fill(sentOn) : '<div class="as1-blank-area"></div>'}`))}
 ${row(`${from('What’s the full name of the person who has died?')}
 <p>The full name of the person who has died.</p>`,
     panel('4', `<p class="as1-panel__q">Name of deceased proprietor:</p>${fill(esc(e.deceasedName))}`, { cls: 'as1-tall-4' }))}
@@ -1607,23 +1630,14 @@ ${row(`${from('Additional provisions (optional)')}
 </section>`;
 
   const page4 = `<section class="as1-page" aria-label="AS1 page 4">
-${row(`${notFilled('Sign this box by hand after you print the form.')}
+${row(`${notFilled('Signed online. You do not need to print this form.')}
 <p><strong>Who must sign</strong></p>
-<ul>
-  <li>every personal representative</li>
-  <li>every transferee, if there is more than one transferee and box 10 is filled in</li>
-  <li>every transferee, if box 11 includes promises or statements by the transferees, or an application by them (for example for a restriction)</li>
-</ul>
-<p><strong>What to write</strong></p>
-<p>Each person should sign in front of a witness, using these words:</p>
-<p>Signed as a deed by (full name) (signature)<br>In the presence of: (signature of witness) (print name and address of witness)</p>
-<p>The words ‘as a deed’ may be left out.</p>
-<p><strong>Who can be a witness</strong></p>
-<p>The witness should be independent, and preferably someone who knows the person signing well and could confirm they signed if needed.</p>
-<p>One person can witness more than one signature, but they must sign and add their name and address under every signature they witness.</p>
-<p>For examples of how to sign, read ${linkTxt('practice guide 8: execution of deeds')}.</p>
-<p>When everyone has signed, add the date in box 3.</p>`,
-    panel('12', `<p class="as1-panel__q">Execution</p>`, { first: true, cls: 'as1-tall-12' }))}
+<p>Every personal representative.</p>
+<p><strong>How they sign</strong></p>
+<p>After everyone named in the application has verified their identity, we email each personal representative. They check the form and sign it digitally. They can sign in any order.</p>
+<p>If anyone finds a mistake after someone has signed, all personal representatives will need to sign the corrected form again.</p>
+<p>When everyone has signed, the date is added in box 3.</p>`,
+    panel('12', `<p class="as1-panel__q">Execution</p>${signed.length ? fill(signed.map((p) => `Signed digitally by ${esc(p.name)} on ${fmtDate(p.signDay)}`).join('<br>')) : ''}`, { first: true, cls: 'as1-tall-12' }))}
 <div class="as1-warning">
   <p style="margin-bottom:0">WARNING</p>
   <p>If you dishonestly enter information or make a statement that you know is, or might be, untrue or misleading, and intend by doing so to make a gain for yourself or another person, or to cause loss or the risk of loss to another person, you may commit the offence of fraud under section 1 of the Fraud Act 2006, the maximum penalty for which is 10 years’ imprisonment or an unlimited fine, or both.</p>
@@ -1687,6 +1701,1292 @@ ${collectAS1Css()}
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
+/* =====================================================================
+   AFTER SUBMISSION — identity verification, signing and tracking
+   Everything here is simulated in memory: no GOV.UK One Login, no real
+   emails and no real digital signatures. Reload to reset.
+   ===================================================================== */
+
+/* Simulated "today" is day 0 = 3 December 2026. Testing controls move
+   time forward so reminders can be seen. */
+const BASE_DATE = new Date(2026, 11, 3);
+function fmtDate(day) {
+  const d = new Date(BASE_DATE.getTime());
+  d.setDate(d.getDate() + (day || 0));
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+const REMINDER_DAYS = [7, 14];
+const OUTSTANDING_EMAIL_DAYS = 21;
+
+const ROLE = { applicant: 'applicant', pr: 'personal representative', transferee: 'transferee' };
+function rolesText(roles) {
+  const order = ['applicant', 'pr', 'transferee'];
+  const words = order.filter((r) => roles.includes(r)).map((r) => ROLE[r]);
+  const txt = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : (words[0] || '');
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+const norm = (v) => String(v || '').trim().toLowerCase();
+
+/* ---- Who is who ------------------------------------------------------
+   Each person verifies once, however many roles they have.
+   - The applicant says which named people they are (who-are-you page).
+   - Other entries with the same email address are treated as one person. */
+function peopleFromAnswers(s) {
+  const e = eff(s);
+  const out = [];
+  const add = (name, email, role, link) => {
+    let p = email ? out.find((x) => norm(x.email) === norm(email)) : null;
+    if (!p) { p = { name, email, roles: [], links: [] }; out.push(p); }
+    if (!p.roles.includes(role)) p.roles.push(role);
+    p.links.push(link);
+    return p;
+  };
+  e.prs.forEach((p) => add(p.name, p.email, 'pr', 'pr:' + p.id));
+  e.transferees.forEach((t) => add(t.name, t.email, 'transferee', 'tr:' + t.id));
+
+  const mine = (s.applicantIs || []).filter((x) => x !== 'none');
+  const linked = out.filter((p) => p.links.some((l) => mine.includes(l)));
+  if (linked.length) {
+    const me = linked[0];
+    linked.slice(1).forEach((o) => {
+      o.roles.forEach((r) => { if (!me.roles.includes(r)) me.roles.push(r); });
+      me.links.push(...o.links);
+      out.splice(out.indexOf(o), 1);
+    });
+    me.roles.unshift('applicant');
+    me.links.unshift('applicant');
+    me.email = e.applicant.email;
+  } else {
+    const me = add(e.applicant.name, e.applicant.email, 'applicant', 'applicant');
+    me.roles = ['applicant', ...me.roles.filter((r) => r !== 'applicant')];
+  }
+  // Applicant first, then personal representatives, then transferees
+  const rank = (p) => (p.roles.includes('applicant') ? 0 : p.roles.includes('pr') ? 1 : 2);
+  return out.sort((a, b) => rank(a) - rank(b));
+}
+
+/* Keep the email address the same everywhere for the applicant's own
+   entries, so they only verify once and the AS1 matches. */
+function syncApplicantEmail(s) {
+  const mail = (s.applicant.email || '').trim();
+  if (!mail) return;
+  (s.applicantIs || []).forEach((l) => {
+    const [type, id] = l.split(':');
+    const list = type === 'pr' ? s.prs : type === 'tr' ? s.transferees : [];
+    const x = list.find((y) => y.id === id);
+    if (x) x.email = mail;
+  });
+}
+
+/* Where each person's details are asked, for Change links */
+function changeRoutes(p, ret) {
+  const pr = p.links.find((l) => l.startsWith('pr:'));
+  const tr = p.links.find((l) => l.startsWith('tr:'));
+  const isApp = p.links.includes('applicant');
+  const nameR = pr ? route('pr-name', { id: pr.slice(3), return: ret }) : tr ? route('transferee-name', { id: tr.slice(3), return: ret }) : route('your-name', { return: ret });
+  const emailR = isApp ? route('your-email', { return: ret }) : pr ? route('pr-email', { id: pr.slice(3), return: ret }) : route('transferee-email', { id: tr.slice(3), return: ret });
+  return { nameR, emailR };
+}
+
+/* The parts of the answers that appear on the AS1. If these change after
+   signing has started, every signature becomes invalid. */
+function as1Key(s) {
+  const e = eff(s);
+  return JSON.stringify({
+    t: e.hasTitleNumbers === 'no' ? [] : e.titles.map((x) => x.number),
+    p: e.properties.map((x) => oneLine(x.address)),
+    d: e.deceasedName,
+    pr: e.prs.map((x) => x.name),
+    tr: e.transferees.map((x) => [x.name, oneLine(x.address), oneLine(x.additional), x.email]),
+    g: e.guarantee, h: e.transferees.length > 1 ? e.trust : '', pv: e.provisions
+  });
+}
+
+/* Copy any fictional fallback values into the answers when submitting,
+   so later corrections change real records. */
+function materialise(s) {
+  const e = eff(s);
+  if (!s.properties.length) s.properties = e.properties.map((p) => ({ id: p.id, address: p.address }));
+  if (!s.titles.length && e.titles.length) s.titles = e.titles.map((t) => ({ id: t.id, propertyId: t.propertyId, number: t.number }));
+  if (!s.hasTitleNumbers) s.hasTitleNumbers = e.hasTitleNumbers;
+  if (!s.transferees.length) s.transferees = e.transferees.map((t) => ({ id: t.id, name: t.name, address: t.address, additional: t.additional, email: t.email }));
+  else s.transferees.forEach((t, i) => { const x = e.transferees[i]; t.name = x.name; t.address = x.address; t.email = x.email; });
+  if (!s.prs.length) s.prs = e.prs.map((p) => ({ id: p.id, name: p.name, email: p.email }));
+  else s.prs.forEach((p, i) => { const x = e.prs[i]; p.name = x.name; p.email = x.email; });
+  s.applicant = { ...s.applicant, name: e.applicant.name, email: e.applicant.email, phone: e.applicant.phone, named: e.applicant.named };
+  s.deceasedName = e.deceasedName;
+  s.grantFile = e.grantFile;
+  s.trust = e.trust; s.guarantee = e.guarantee;
+  Object.keys(s.elig).forEach((k) => { s.elig[k] = e.elig[k]; });
+}
+
+function newRef() {
+  return 'AS1-' + String(Math.floor(1000 + Math.random() * 9000)) + '-' + String(Math.floor(1000 + Math.random() * 9000));
+}
+function newPerson(app, f) {
+  return { pid: uid('person'), name: f.name, email: f.email, roles: f.roles, links: f.links,
+    idv: 'waiting', idvDay: null, inv: 1, invDay: app.day, idvRem: [], reverify: false,
+    sign: null, signDay: null, signInvDay: null, signRem: [] };
+}
+
+/* ---- Simulated emails ---------------------------------------------- */
+function sendEmail(app, p, tpl, extra) {
+  app.emails.push({ id: uid('em'), pid: p.pid, toName: p.name, toEmail: p.email, tpl, day: app.day, inv: p.inv, extra: extra || {} });
+}
+const leadApplicant = (app) => app.people.find((p) => p.roles.includes('applicant'));
+const prPeople = (app) => app.people.filter((p) => p.roles.includes('pr'));
+
+function submitApplication(s) {
+  materialise(s);
+  const app = { ref: newRef(), day: 0, submittedDay: 0, stage: 'idv', people: [], emails: [], problems: [],
+    pref21: 'no', as1Key: '', as1Version: 1, trackOpen: false, sentDay: null, completeDay: null, notified: {} };
+  peopleFromAnswers(s).forEach((f) => app.people.push(newPerson(app, f)));
+  app.as1Key = as1Key(s);
+  s.app = app;
+  sendEmail(app, leadApplicant(app), 'received');
+  app.people.forEach((p) => sendEmail(app, p, 'invite'));
+}
+
+function verifyPerson(s, p) {
+  if (!p || p.idv === 'verified') return;
+  p.idv = 'verified'; p.idvDay = s.app.day; p.reverify = false;
+  checkAllVerified(s);
+}
+function checkAllVerified(s) {
+  const app = s.app;
+  if (app.stage !== 'idv' || app.people.some((p) => p.idv !== 'verified')) return;
+  app.stage = 'signing';
+  sendEmail(app, leadApplicant(app), 'allVerified');
+  prPeople(app).forEach((p) => {
+    p.sign = p.sign === 'again' ? 'again' : 'waiting';
+    p.signDay = null; p.signInvDay = app.day; p.signRem = [];
+    sendEmail(app, p, 'signInvite', { corrected: app.as1Version > 1 });
+  });
+}
+function signPerson(s, p) {
+  const app = s.app;
+  if (!p || app.stage !== 'signing' || !p.roles.includes('pr') || p.sign === 'signed') return;
+  p.sign = 'signed'; p.signDay = app.day;
+  app.problems.filter((x) => x.pid === p.pid && x.open).forEach((x) => { x.open = false; });
+  if (prPeople(app).every((x) => x.sign === 'signed')) {
+    app.stage = 'processing'; app.sentDay = app.day;
+    app.problems.forEach((x) => { x.open = false; });
+    app.people.forEach((x) => sendEmail(app, x, 'ready'));
+  }
+}
+function reportProblem(s, p, text) {
+  const app = s.app;
+  if (!p || app.stage !== 'signing' || !p.roles.includes('pr')) return;
+  p.sign = 'problem';
+  app.problems.push({ id: uid('prob'), pid: p.pid, name: p.name, text, day: app.day, open: true });
+  sendEmail(app, leadApplicant(app), 'problem', { reporter: p.name });
+}
+function completeRegistration(s) {
+  const app = s.app;
+  if (app.stage !== 'processing') return;
+  app.stage = 'complete'; app.completeDay = app.day;
+  app.people.filter((p) => p.roles.includes('transferee')).forEach((p) => sendEmail(app, p, 'registered'));
+}
+
+/* Time passing: automatic reminders after 7 and 14 days, and the
+   optional 21-day email to the lead applicant. */
+function advanceDays(s, n) {
+  const app = s.app;
+  for (let i = 0; i < n; i++) {
+    app.day += 1;
+    if (app.stage === 'idv') {
+      const late = [];
+      app.people.filter((p) => p.idv !== 'verified').forEach((p) => {
+        REMINDER_DAYS.forEach((d) => {
+          if (app.day - p.invDay >= d && !p.idvRem.includes(d)) { p.idvRem.push(d); sendEmail(app, p, 'idvReminder'); }
+        });
+        const k = '21:' + p.pid + ':' + p.invDay;
+        if (app.pref21 === 'yes' && app.day - p.invDay >= OUTSTANDING_EMAIL_DAYS && !app.notified[k]) { app.notified[k] = true; late.push(p.name); }
+      });
+      // One email to the lead applicant, however many people are late
+      if (late.length) sendEmail(app, leadApplicant(app), 'outstanding', { who: late });
+    }
+    if (app.stage === 'signing') {
+      prPeople(app).filter((p) => p.sign === 'waiting' || p.sign === 'again').forEach((p) => {
+        REMINDER_DAYS.forEach((d) => {
+          if (app.day - p.signInvDay >= d && !p.signRem.includes(d)) { p.signRem.push(d); sendEmail(app, p, 'signReminder'); }
+        });
+      });
+    }
+  }
+}
+
+/* After the lead applicant corrects anything, bring the case up to date:
+   - a changed name means that person must verify again
+   - a changed email address replaces their invitation (the old link stops working)
+   - a changed AS1 after signing has started resets every signature */
+function applyCorrections(s) {
+  const app = s.app;
+  const r = { reverify: [], invited: [], removed: [], changed: false, reset: false };
+  if (app.stage === 'processing' || app.stage === 'complete') return r;
+  const fresh = peopleFromAnswers(s);
+  const used = new Set();
+  const next = fresh.map((f) => {
+    const old = app.people.find((o) => !used.has(o) && o.links.some((l) => f.links.includes(l)));
+    if (!old) { const np = newPerson(app, f); sendEmail(app, np, 'invite'); r.invited.push(np); return np; }
+    used.add(old);
+    const nameChanged = norm(old.name) !== norm(f.name);
+    const emailChanged = norm(old.email) !== norm(f.email);
+    const wasPR = old.roles.includes('pr');
+    old.roles = f.roles; old.links = f.links;
+    if (!wasPR && old.roles.includes('pr')) old.sign = null;
+    if (nameChanged) {
+      old.name = f.name;
+      if (old.idv === 'verified') { old.idv = 'waiting'; old.idvDay = null; old.reverify = true; r.reverify.push(old); }
+    }
+    if (emailChanged) { old.email = f.email; old.inv += 1; }
+    if ((nameChanged || emailChanged) && old.idv !== 'verified') {
+      old.invDay = app.day; old.idvRem = [];
+      sendEmail(app, old, 'invite', { reverify: old.reverify });
+      if (!r.invited.includes(old)) r.invited.push(old);
+    }
+    return old;
+  });
+  r.removed = app.people.filter((o) => !used.has(o));
+  app.people = next;
+
+  const key = as1Key(s);
+  if (key !== app.as1Key) { app.as1Key = key; app.as1Version += 1; r.changed = true; }
+
+  const prs = prPeople(app);
+  const anyWaiting = app.people.some((p) => p.idv !== 'verified');
+  if (app.stage === 'signing' || (app.stage === 'idv' && prs.some((p) => p.sign))) {
+    if (r.changed || anyWaiting) {
+      const started = prs.some((p) => p.sign === 'signed' || p.sign === 'again');
+      prs.forEach((p) => {
+        if (p.sign === 'signed' || p.sign === 'again') p.sign = 'again';
+        else p.sign = 'waiting';
+        p.signDay = null;
+      });
+      r.reset = started;
+      app.problems.forEach((x) => { x.open = false; });
+    }
+    if (anyWaiting) {
+      app.stage = 'idv';
+    } else if (r.changed && app.stage === 'signing') {
+      prs.forEach((p) => { p.signInvDay = app.day; p.signRem = []; sendEmail(app, p, 'signInvite', { corrected: true }); });
+    }
+  }
+  checkAllVerified(s);
+  return r;
+}
+
+/* ---- Email content (agreed wording from the brief) ------------------ */
+const mailLink = (text, href) => `<p class="govuk-body"><a class="govuk-link" href="${href}">${text}</a></p>`;
+function emailContent(s, em) {
+  const app = s.app;
+  const e = eff(s);
+  const lead = esc(leadApplicant(app) ? leadApplicant(app).name : e.applicant.name);
+  const ref = esc(app.ref);
+  const P_ = (t) => `<p class="govuk-body">${t}</p>`;
+  const H = (t) => `<h2 class="govuk-heading-m">${t}</h2>`;
+  const track = mailLink('Check your application’s progress', route('track-start'));
+  const verify = mailLink('Verify your identity', route('verify', { pid: em.pid, inv: em.inv }));
+  const signL = mailLink('Check and sign the application', route('sign-start', { pid: em.pid }));
+  const by = P_(`The application was submitted by ${lead}.`);
+  const refP = (lbl) => P_(`${lbl}: <strong>${ref}</strong>`);
+  const T = {
+    received: () => ({
+      subject: 'We’ve received your application to transfer property',
+      body: P_('Your application to transfer property to a beneficiary has been received.') + refP('Your application reference')
+        + H('What happens next') + P_('Before we can process your application:')
+        + `<ul class="govuk-list govuk-list--bullet"><li>Everyone named in the application must verify their identity.</li><li>Once everyone’s identity is verified, we’ll ask the personal representatives to check and sign the application.</li></ul>`
+        + P_('We’ve emailed everyone who needs to verify their identity with instructions on what to do.') + P_('You do not need to do anything else right now.')
+        + H('Check your application’s progress') + P_('You can check who’s verified their identity, who’s signed and what’s still outstanding.')
+        + track + P_('You’ll need your application reference number.')
+        + P_('We’ll email you when everyone has verified their identity and again when your application is ready for processing.')
+    }),
+    invite: () => ({
+      subject: 'Verify your identity for a property transfer application',
+      body: P_('You’ve been named in an application to transfer property to a beneficiary.') + by + refP('Application reference')
+        + (em.extra.reverify ? `<div class="govuk-inset-text">Your name was corrected in the application, so you need to verify your identity again.</div>` : '')
+        + H('What you need to do') + P_('Before HM Land Registry can process the application, you need to verify your identity.')
+        + P_('You can do this online using GOV.UK One Login.')
+        + `<ol class="govuk-list govuk-list--number"><li>Select the link below.</li><li>Enter the application reference number.</li><li>Follow the instructions to verify your identity.</li></ol>`
+        + verify + P_('Please do this as soon as possible. We cannot process the application until everyone involved has verified their identity.')
+        + H('What happens next') + P_('Once everyone has verified their identity, we’ll ask the personal representatives to check and sign the application.')
+        + P_('We’ll let you know if you need to do anything else.')
+        + H('If you cannot verify your identity online') + P_(`You may need to use the <a class="govuk-link" href="${route('cannot-verify', { pid: em.pid })}">paper application process with a conveyancer</a>.`)
+        + H('If you do not recognise this application') + P_('Contact HM Land Registry before taking any action.')
+    }),
+    idvReminder: () => ({
+      subject: 'Reminder: Verify your identity for a property transfer',
+      body: P_('You still need to verify your identity for an application to transfer property to a beneficiary.') + by + refP('Application reference')
+        + H('What you need to do') + verify + P_('You’ll need your application reference number.')
+        + P_('Please complete this as soon as possible. HM Land Registry cannot process the application until everyone has verified their identity.')
+        + P_('If you’ve already completed your identity check, you do not need to do anything else.')
+    }),
+    allVerified: () => ({
+      subject: 'Everyone has verified their identity',
+      body: P_('Everyone named in your property transfer application has now verified their identity.') + refP('Application reference')
+        + H('What happens next') + P_('We’ve emailed the personal representatives asking them to check and sign the application.')
+        + P_('You can track their progress online.') + track
+    }),
+    signInvite: () => ({
+      subject: 'Action needed: Check and sign a property transfer application',
+      body: (em.extra.corrected ? `<div class="govuk-inset-text">The application has been corrected. Any earlier signatures no longer count, so every personal representative needs to check and sign the updated application.</div>` : '')
+        + P_('Everyone has now verified their identity for the application to transfer property to a beneficiary.') + by + refP('Application reference')
+        + H('What you need to do') + P_('As a personal representative, you need to check and sign the application before HM Land Registry can process it.')
+        + `<ol class="govuk-list govuk-list--number"><li>Select the link below to view the application.</li><li>Check that all the information is correct.</li><li>If everything is correct, digitally sign the application.</li></ol>`
+        + signL
+        + H('Before you sign') + P_('Make sure all personal representatives have checked the application and agree that the information is correct.')
+        + P_('If anyone finds a mistake after someone has signed, all personal representatives will need to sign the corrected application again.')
+        + H('If something is wrong') + P_('Select ‘Something is wrong with the application’ when reviewing it.')
+        + P_('You can explain what needs correcting. We’ll notify the person who submitted the application so they can resolve it.')
+        + H('What happens next') + P_('Once all personal representatives have signed, the application will be sent to HM Land Registry for processing.')
+        + P_('We’ll email you when this happens.')
+    }),
+    signReminder: () => ({
+      subject: 'Reminder: Please sign the property transfer application',
+      body: P_(`You still need to check and sign the property transfer application submitted by ${lead}.`) + refP('Application reference')
+        + signL + P_('Please complete this as soon as possible.')
+        + P_('HM Land Registry cannot process the application until all personal representatives have signed.')
+        + P_('If something is wrong with the application, you can report the problem through the service.')
+    }),
+    ready: () => ({
+      subject: 'Your property transfer application is ready for processing',
+      body: P_('All identity checks and signatures have been completed for the application to transfer property to a beneficiary.') + by + refP('Application reference')
+        + H('What happens next') + P_('Your application has now been sent to HM Land Registry for processing.')
+        + P_('You do not need to do anything else right now.') + P_('We’ll contact you if we need any more information.')
+        + P_('We’ll let you know when the application has been completed.')
+    }),
+    registered: () => ({
+      subject: 'Your property has been registered in your name',
+      body: P_('HM Land Registry has completed the application to transfer property to a beneficiary.')
+        + P_(`Property address: <strong>${e.properties.map((p) => esc(oneLine(p.address))).join('<br>')}</strong>`) + refP('Application reference')
+        + H('Your property registration is complete') + P_('The property has now been registered in your name.')
+        + P_('You do not need to take any further action.')
+        + H('View your property information') + P_('You can check the information HM Land Registry holds about your property online.')
+        + `<p class="govuk-body">${extLink('Search for property information', 'https://www.gov.uk/search-property-information-land-registry')}</p>`
+    }),
+    // Not agreed wording: written for the prototype so the journey can be tested
+    problem: () => ({
+      subject: 'A problem has been reported with your property transfer application',
+      body: P_(`${esc(em.extra.reporter)} has reported a problem with your application to transfer property to a beneficiary.`) + refP('Application reference')
+        + H('What you need to do') + P_('Check what they have told us and correct the application if needed.')
+        + track + P_('You’ll need your application reference number.')
+    }),
+    outstanding: () => ({
+      subject: 'Someone still needs to verify their identity',
+      body: P_('These people have not verified their identity for your property transfer application after 21 days:')
+        + `<ul class="govuk-list govuk-list--bullet">${[].concat(em.extra.who).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` + refP('Application reference')
+        + P_('We’ve sent them reminders. If an email address is wrong, you can correct it and we’ll send a new invitation.')
+        + track
+    })
+  };
+  return (T[em.tpl] || T.received)();
+}
+
+/* ---- Shared bits for the new pages --------------------------------- */
+function noApplication() {
+  return `<h1 class="govuk-heading-l">No application has been submitted yet</h1>
+<p class="govuk-body">Submit an application first, or use the <a class="govuk-link" href="${route('testing')}">testing controls</a> to load a test scenario.</p>`;
+}
+const findPerson = (s, pid) => s.app && s.app.people.find((p) => p.pid === pid);
+// Default person for screens opened from All screens without a pid
+function pickPerson(s, q, test) {
+  const app = s.app;
+  return findPerson(s, q.pid) || app.people.find(test || (() => true)) || app.people[0];
+}
+function takeError(s) { const e = s.formError; s.formError = null; return e; }
+function errorSummary(err) {
+  if (!err) return '';
+  return `<div class="govuk-error-summary" data-module="govuk-error-summary"><div role="alert">
+  <h2 class="govuk-error-summary__title">There is a problem</h2>
+  <div class="govuk-error-summary__body"><ul class="govuk-list govuk-error-summary__list"><li><a href="#${err.field}">${esc(err.msg)}</a></li></ul></div>
+</div></div>`;
+}
+function refInput(err, value) {
+  return `<div class="govuk-form-group${err ? ' govuk-form-group--error' : ''}">
+  <h1 class="govuk-heading-l"><label class="govuk-label" for="ref">Enter your application reference</label></h1>
+  <div id="ref-hint" class="govuk-hint">You can find this in the email we sent you. For example, AS1-1234-5678.</div>
+  ${err ? `<p id="ref-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${esc(err.msg)}</p>` : ''}
+  <input class="govuk-input govuk-input--width-20${err ? ' govuk-input--error' : ''}" id="ref" name="ref" type="text" spellcheck="false" autocomplete="off" value="${esc(value || '')}" aria-describedby="ref-hint${err ? ' ref-error' : ''}">
+</div>`;
+}
+// Checks a reference typed by the person. Returns true when it matches.
+function checkRef(fd, s) {
+  const typed = norm(fd.get('ref')).replace(/\s+/g, '');
+  if (!typed) { s.formError = { field: 'ref', msg: 'Enter your application reference' }; return false; }
+  if (typed !== norm(s.app.ref)) { s.formError = { field: 'ref', msg: 'Enter the application reference shown in your email, like AS1-1234-5678' }; return false; }
+  return true;
+}
+const statusTag = (text, colour) => `<strong class="govuk-tag govuk-tag--${colour}">${text}</strong>`;
+const idvTag = (p) => (p.idv === 'verified' ? statusTag('Verified', 'green') : p.reverify ? statusTag('Needs to verify again', 'orange') : statusTag('Waiting', 'blue'));
+const SIGN_TAG = {
+  waiting: () => statusTag('Waiting to sign', 'blue'), signed: () => statusTag('Signed', 'green'),
+  problem: () => statusTag('Problem reported', 'red'), again: () => statusTag('Needs to sign again', 'orange')
+};
+const signTag = (p) => (SIGN_TAG[p.sign] || (() => statusTag('Not started', 'grey')))();
+const STAGE = {
+  idv: { text: 'Waiting for identity verification', colour: 'blue' },
+  signing: { text: 'Waiting for personal representatives to sign', colour: 'blue' },
+  processing: { text: 'Application being processed', colour: 'yellow' },
+  complete: { text: 'Registration complete', colour: 'green' }
+};
+function successBanner(text, body) { // eslint-disable-line no-unused-vars
+  return `<div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="ok-title" data-module="govuk-notification-banner">
+  <div class="govuk-notification-banner__header"><h2 class="govuk-notification-banner__title" id="ok-title">Success</h2></div>
+  <div class="govuk-notification-banner__content"><p class="govuk-notification-banner__heading">${text}</p>${body ? `<p class="govuk-body">${body}</p>` : ''}</div>
+</div>`;
+}
+const SIGNING_AGREEMENT = `<div class="govuk-inset-text">
+  <p class="govuk-body">Before signing, make sure all personal representatives have checked the application and agree that the information is correct.</p>
+  <p class="govuk-body">If anyone finds a mistake after someone has signed, all personal representatives will need to sign the corrected application again.</p>
+</div>`;
+
+/* ---- Application: who are you? (new question) ---------------------- */
+P['who-are-you'] = {
+  title: 'Are you one of the people named in this application?',
+  render: (s) => {
+    const e = eff(s);
+    const opts = [
+      ...e.prs.map((p) => ({ value: 'pr:' + p.id, text: esc(p.name), hint: 'Personal representative' })),
+      ...e.transferees.map((t) => ({ value: 'tr:' + t.id, text: esc(t.name), hint: 'Transferee' }))
+    ];
+    const cur = s.applicantIs || [];
+    const box = (o, i) => `<div class="govuk-checkboxes__item">
+  <input class="govuk-checkboxes__input" id="who${i ? '-' + (i + 1) : ''}" name="who" type="checkbox" value="${o.value}"${cur.includes(o.value) ? ' checked' : ''}${o.hint ? ` aria-describedby="who-${i}-hint"` : ''}>
+  <div><label class="govuk-label govuk-checkboxes__label" for="who${i ? '-' + (i + 1) : ''}">${o.text}</label>${o.hint ? `<div id="who-${i}-hint" class="govuk-hint govuk-checkboxes__hint">${o.hint}</div>` : ''}</div>
+</div>`;
+    return `<form novalidate>
+<div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="who-hint">
+    <legend class="govuk-fieldset__legend govuk-fieldset__legend--l"><h1 class="govuk-fieldset__heading">Are you one of the people named in this application?</h1></legend>
+    <div id="who-hint" class="govuk-hint">Everyone named in the application must verify their identity. Telling us which person you are means you only need to do this once. Select all that apply.</div>
+    <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+      ${opts.map(box).join('')}
+      <div class="govuk-checkboxes__divider">or</div>
+      ${box({ value: 'none', text: 'No, I’m not named in this application', hint: 'For example, you’re a friend, neighbour or relative helping with the application' }, opts.length)}
+    </div>
+  </fieldset>
+</div>
+${button('Continue')}</form>`;
+  },
+  save: (fd, s) => {
+    const picked = fd.getAll('who');
+    s.applicantIs = picked.includes('none') && picked.length > 1 ? picked.filter((x) => x !== 'none') : picked;
+    syncApplicantEmail(s);
+  },
+  next: () => 'identity'
+};
+
+/* ---- Application: submitted ---------------------------------------- */
+P.submitted = {
+  title: 'Application submitted',
+  back: false,
+  render: (s) => {
+    if (!s.app) return noApplication();
+    const app = s.app;
+    const others = app.people.filter((p) => !p.roles.includes('applicant'));
+    const me = leadApplicant(app);
+    return `<div class="govuk-panel govuk-panel--confirmation">
+  <h1 class="govuk-panel__title">Application submitted</h1>
+  <div class="govuk-panel__body">Your reference<br><strong>${esc(app.ref)}</strong></div>
+</div>
+<p class="govuk-body">We’ve sent a confirmation email to ${esc(me.email)}.</p>
+<h2 class="govuk-heading-m">What happens next</h2>
+<p class="govuk-body">Before we can process your application, everyone named in it must verify their identity. We’ve emailed each person with instructions, including you.</p>
+${others.length ? `<p class="govuk-body">We’ve emailed:</p><ul class="govuk-list govuk-list--bullet">${others.map((p) => `<li>${esc(p.name)} (${esc(p.email)})</li>`).join('')}</ul>` : ''}
+<p class="govuk-body">Once everyone has verified their identity, we’ll ask the personal representatives to check and sign the application.</p>
+<p class="govuk-body">We’ll send reminders to anyone who has not done this yet. You do not need to chase anyone.</p>
+<h2 class="govuk-heading-m">Verify your own identity</h2>
+<p class="govuk-body">Use the link in the email we’ve sent you, or <a class="govuk-link" href="${route('verify', { pid: me.pid, inv: me.inv })}">verify your identity now</a>.</p>
+<h2 class="govuk-heading-m">Check your application’s progress</h2>
+<p class="govuk-body">You can see who has verified their identity, who has signed and what’s still outstanding. You’ll need your application reference.</p>
+${button('Check your application’s progress', { href: route('track-start') })}`;
+  }
+};
+
+/* ---- Identity verification journey (from the invitation email) ----- */
+P.verify = {
+  title: 'Verify your identity',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = pickPerson(s, q, (x) => x.idv !== 'verified');
+    const inv = q.inv ? Number(q.inv) : p.inv;
+    if (inv < p.inv) {
+      return `<h1 class="govuk-heading-l">This link no longer works</h1>
+<p class="govuk-body">The email address for this invitation was changed, so we sent a new link to the correct address.</p>
+<p class="govuk-body">Use the link in the most recent email we sent you.</p>`;
+    }
+    const err = takeError(s);
+    return `${errorSummary(err)}
+<span class="govuk-caption">Verify your identity for a property transfer</span>
+<form novalidate>
+${refInput(err, err ? '' : '')}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => { q._ok = checkRef(fd, s); },
+  next: (s, q) => {
+    const p = pickPerson(s, q, (x) => x.idv !== 'verified');
+    return q._ok ? route('verify-intro', { pid: p.pid }).slice(2) : route('verify', { pid: p.pid, inv: q.inv }).slice(2);
+  }
+};
+
+P['verify-intro'] = {
+  title: 'Verify your identity',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = pickPerson(s, q, (x) => x.idv !== 'verified');
+    const lead = leadApplicant(s.app);
+    const isLead = lead.pid === p.pid;
+    if (p.idv === 'verified') {
+      return `<h1 class="govuk-heading-l">You’ve already verified your identity</h1>
+<p class="govuk-body">You verified your identity on ${fmtDate(p.idvDay)}. You do not need to do anything else right now.</p>`;
+    }
+    return `<span class="govuk-caption">Application reference ${esc(s.app.ref)}</span>
+<h1 class="govuk-heading-l">Verify your identity</h1>
+<p class="govuk-body">${isLead ? 'You submitted an application' : `${esc(lead.name)} submitted an application`} to transfer property to a beneficiary. You’re named in it as: <strong>${esc(rolesText(p.roles).toLowerCase())}</strong>.</p>
+${p.reverify ? `<div class="govuk-inset-text">Your name was corrected in the application, so you need to verify your identity again.</div>` : ''}
+<p class="govuk-body">HM Land Registry checks the identity of everyone involved in a property transfer. This helps protect people from property fraud.</p>
+<h2 class="govuk-heading-m">What you’ll do</h2>
+<p class="govuk-body">You’ll use GOV.UK One Login to prove your identity. If you do not have a GOV.UK One Login, you can create one.</p>
+<p class="govuk-body">You’ll need:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>photo ID, such as a passport or photocard driving licence</li>
+  <li>access to the email address ${esc(p.email)}</li>
+</ul>
+<p class="govuk-body">We’ll check that the name you prove matches the name in the application: <strong>${esc(p.name)}</strong>.</p>
+${button('Continue to GOV.UK One Login', { href: route('onelogin', { pid: p.pid }) })}
+<p class="govuk-body"><a class="govuk-link" href="${route('cannot-verify', { pid: p.pid })}">I cannot verify my identity online</a></p>`;
+  }
+};
+
+P.onelogin = {
+  title: 'GOV.UK One Login (simulated)',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = pickPerson(s, q, (x) => x.idv !== 'verified');
+    return `<span class="govuk-caption">GOV.UK One Login</span>
+<h1 class="govuk-heading-l">Prove your identity</h1>
+<div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+  <strong class="govuk-warning-text__text"><span class="govuk-visually-hidden">Warning</span>This step is simulated. In the real service, ${esc(p.name)} would sign in to GOV.UK One Login and prove their identity with photo ID.</strong>
+</div>
+<p class="govuk-body">When the check is finished, GOV.UK One Login sends them back to this service.</p>
+<form novalidate>${button('Finish identity check')}</form>
+<p class="govuk-body"><a class="govuk-link" href="${route('cannot-verify', { pid: p.pid })}">I could not prove my identity</a></p>`;
+  },
+  save: (fd, s, q) => { const p = pickPerson(s, q, (x) => x.idv !== 'verified'); verifyPerson(s, p); q._pid = p.pid; },
+  next: (s, q) => route('verify-done', { pid: q._pid || q.pid }).slice(2)
+};
+
+P['verify-done'] = {
+  title: 'Identity verified',
+  back: false,
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = pickPerson(s, q, (x) => x.idv === 'verified');
+    const isPR = p.roles.includes('pr');
+    const isLead = p.roles.includes('applicant');
+    const waiting = s.app.people.filter((x) => x.idv !== 'verified').length;
+    return `<div class="govuk-panel govuk-panel--confirmation">
+  <h1 class="govuk-panel__title">Identity verified</h1>
+  <div class="govuk-panel__body">Thank you, ${esc(p.name)}</div>
+</div>
+<h2 class="govuk-heading-m">What happens next</h2>
+${waiting ? `<p class="govuk-body">We’re waiting for other people named in the application to verify their identity.</p>` : `<p class="govuk-body">Everyone has now verified their identity.</p>`}
+${isPR
+    ? (s.app.stage === 'signing'
+      ? `<p class="govuk-body">As a personal representative, you now need to check and sign the application. We’ve sent you an email with a link.</p>
+${button('Check and sign the application', { href: route('sign-review', { pid: p.pid }) })}`
+      : `<p class="govuk-body">Once everyone has verified their identity, we’ll email you asking you to check and sign the application as a personal representative.</p>`)
+    : `<p class="govuk-body">You do not need to do anything else right now. We’ll let you know if you need to do anything else.</p>`}
+${isLead ? `<p class="govuk-body"><a class="govuk-link" href="${route('track-start')}">Check your application’s progress</a></p>` : ''}`;
+  }
+};
+
+P['cannot-verify'] = {
+  title: 'If you cannot verify your identity online',
+  render: (s, q) => {
+    const lead = s.app ? leadApplicant(s.app) : null;
+    return `<h1 class="govuk-heading-l">If you cannot verify your identity online</h1>
+<p class="govuk-body">If you cannot prove your identity using GOV.UK One Login, this online application cannot go ahead.</p>
+<p class="govuk-body">Instead, the application will need to be made on paper using a conveyancer, such as a solicitor or licensed conveyancer. The conveyancer can check everyone’s identity in person.</p>
+<h2 class="govuk-heading-m">What to do</h2>
+<ol class="govuk-list govuk-list--number">
+  <li>Tell ${lead ? esc(lead.name) + ', who submitted the application' : 'the person who submitted the application'}, that you cannot verify your identity online.</li>
+  <li>${noAddrLink('Find a conveyancer')} to make the application on paper.</li>
+</ol>
+<p class="govuk-body">If you think you can try again later, use the link in your email when you’re ready.</p>`;
+  }
+};
+
+/* ---- Tracking (lead applicant only) -------------------------------- */
+const trackGuard = (s) => (!s.app || !s.app.trackOpen ? 'track-start' : null);
+
+P['track-start'] = {
+  title: 'Check your application’s progress',
+  render: (s) => {
+    if (!s.app) return noApplication();
+    const err = takeError(s);
+    return `${errorSummary(err)}
+<span class="govuk-caption">Check your application’s progress</span>
+<p class="govuk-body">Only the person who submitted the application can see its progress.</p>
+<form novalidate>
+${refInput(err)}
+${button('Continue')}</form>
+<div class="govuk-inset-text">In this prototype, the reference is enough to open the application. A real service would ask you to sign in.</div>`;
+  },
+  save: (fd, s, q) => { q._ok = checkRef(fd, s); if (q._ok) s.app.trackOpen = true; },
+  next: (s, q) => (q._ok ? 'track' : 'track-start')
+};
+
+function idvTable(app, withDates) {
+  return `<table class="govuk-table">
+  <caption class="govuk-visually-hidden">Identity verification</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Identity verification status</th>${withDates ? '<th scope="col">Date completed</th>' : ''}</tr></thead>
+  <tbody>${app.people.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(rolesText(p.roles))}</td><td>${idvTag(p)}</td>${withDates ? `<td>${p.idvDay != null ? fmtDate(p.idvDay) : ''}</td>` : ''}</tr>`).join('')}</tbody>
+</table>`;
+}
+function signTable(app) {
+  return `<table class="govuk-table">
+  <caption class="govuk-visually-hidden">Signing</caption>
+  <thead><tr><th scope="col">Personal representative</th><th scope="col">Signing status</th><th scope="col">Date signed</th></tr></thead>
+  <tbody>${prPeople(app).map((p) => `<tr><td>${esc(p.name)}</td><td>${signTag(p)}</td><td>${p.sign === 'signed' ? fmtDate(p.signDay) : ''}</td></tr>`).join('')}</tbody>
+</table>`;
+}
+
+P.track = {
+  title: 'Your application',
+  guard: trackGuard,
+  render: (s) => {
+    const app = s.app;
+    const e = eff(s);
+    const st = STAGE[app.stage];
+    const open = app.problems.filter((x) => x.open);
+    const waitingIdv = app.people.filter((p) => p.idv !== 'verified');
+    const waitingSign = prPeople(app).filter((p) => p.sign !== 'signed');
+    let now = '', outstanding = '', next = '', detail = '';
+
+    if (app.stage === 'idv') {
+      now = prPeople(app).some((p) => p.sign)
+        ? `<p class="govuk-body">The application was corrected, so someone needs to verify their identity again. Signing is paused until they do. Then we’ll ask the personal representatives to check and sign the corrected application.</p>`
+        : `<p class="govuk-body">We’ve asked everyone named in the application to verify their identity using GOV.UK One Login.</p>`;
+      outstanding = waitingIdv.length
+        ? `<p class="govuk-body">${waitingIdv.length === 1 ? '1 person still needs' : `${waitingIdv.length} people still need`} to verify their identity:</p>
+<ul class="govuk-list govuk-list--bullet">${waitingIdv.map((p) => `<li>${esc(p.name)}</li>`).join('')}</ul>`
+        : `<p class="govuk-body">Nothing is outstanding.</p>`;
+      next = `<p class="govuk-body">When everyone has verified their identity, we’ll ask the personal representatives to check and sign the application. We’ll email you when this happens.</p>`;
+      detail = `<h2 class="govuk-heading-m">Identity verification</h2>
+${idvTable(app, true)}
+<p class="govuk-body">HM Land Registry automatically sends reminders to anyone who has not verified their identity after 7 and 14 days. You do not need to chase anyone.</p>
+<h2 class="govuk-heading-m">Correct someone’s details</h2>
+<p class="govuk-body">If an email address is wrong, correct it and we’ll send a new invitation. You can also correct a name before signing begins.</p>
+<ul class="govuk-list">${app.people.map((p) => `<li><a class="govuk-link" href="${route('track-person', { pid: p.pid })}">Correct details for ${esc(p.name)}</a></li>`).join('')}</ul>
+<p class="govuk-body"><a class="govuk-link" href="${route('track-preferences')}">Change your email preferences</a></p>`;
+    } else if (app.stage === 'signing') {
+      now = `<p class="govuk-body">Everyone has verified their identity. We’ve asked the personal representatives to check and sign the application. They can sign in any order.</p>`;
+      outstanding = waitingSign.length
+        ? `<p class="govuk-body">${waitingSign.length === 1 ? '1 personal representative still needs' : `${waitingSign.length} personal representatives still need`} to sign:</p>
+<ul class="govuk-list govuk-list--bullet">${waitingSign.map((p) => `<li>${esc(p.name)}${p.sign === 'problem' ? ' (has reported a problem)' : ''}</li>`).join('')}</ul>`
+        : `<p class="govuk-body">Nothing is outstanding.</p>`;
+      next = `<p class="govuk-body">When every personal representative has signed, we’ll send the application to HM Land Registry for processing and email everyone.</p>`;
+      detail = `<h2 class="govuk-heading-m">Signing</h2>
+${signTable(app)}
+<p class="govuk-body">HM Land Registry automatically sends reminders to personal representatives who have not signed after 7 and 14 days.</p>
+<details class="govuk-details"><summary class="govuk-details__summary"><span class="govuk-details__summary-text">Identity verification (complete)</span></summary>
+<div class="govuk-details__text">${idvTable(app, true)}</div></details>
+<h2 class="govuk-heading-m">If something in the application is wrong</h2>
+<p class="govuk-body">You can correct the application. If the assent form changes, everyone who has already signed will need to sign again.</p>
+<p class="govuk-body"><a class="govuk-link" href="${route('check-answers')}">Correct the application</a></p>`;
+    } else if (app.stage === 'processing') {
+      now = `<p class="govuk-body">All identity checks and signatures are complete. We sent the application to HM Land Registry on ${fmtDate(app.sentDay)}.</p>`;
+      outstanding = `<p class="govuk-body">Nothing is outstanding. You do not need to do anything else right now.</p>`;
+      next = `<p class="govuk-body">We’ll email you if we need any more information. When registration is complete, we’ll email the transferees to confirm the property is registered in their names.</p>
+<p class="govuk-body">${extLink('Check HM Land Registry processing times', 'https://www.gov.uk/guidance/hm-land-registry-processing-times')}</p>`;
+    } else {
+      now = `<p class="govuk-body">HM Land Registry completed the registration on ${fmtDate(app.completeDay)}. The property is now registered in the transferees’ names.</p>`;
+      outstanding = `<p class="govuk-body">Nothing is outstanding.</p>`;
+      next = `<p class="govuk-body">We’ve emailed the transferees to confirm. You do not need to do anything else.</p>`;
+    }
+
+    return `${flashBanner(s)}
+${open.length ? `<div class="govuk-notification-banner" role="region" aria-labelledby="prob-title" data-module="govuk-notification-banner">
+  <div class="govuk-notification-banner__header"><h2 class="govuk-notification-banner__title" id="prob-title">Important</h2></div>
+  <div class="govuk-notification-banner__content">
+    <p class="govuk-notification-banner__heading">${open.length === 1 ? `${esc(open[0].name)} has reported a problem with the application` : `${open.length} problems have been reported with the application`}</p>
+    ${open.map((x) => `<p class="govuk-body"><a class="govuk-link" href="${route('track-problem', { id: x.id })}">View the problem reported by ${esc(x.name)}</a></p>`).join('')}
+  </div>
+</div>` : ''}
+<span class="govuk-caption">Application reference ${esc(app.ref)}</span>
+<h1 class="govuk-heading-l">Your application to transfer property</h1>
+${summaryList([
+  { key: 'Status', value: statusTag(st.text, st.colour), actions: [] },
+  { key: 'Property', value: e.properties.map((p) => esc(oneLine(p.address))).join('<br>'), actions: [] },
+  { key: 'Submitted', value: fmtDate(app.submittedDay), actions: [] }
+])}
+<h2 class="govuk-heading-m">What’s happening now</h2>
+${now}
+<h2 class="govuk-heading-m">What’s outstanding</h2>
+${outstanding}
+<h2 class="govuk-heading-m">What happens next</h2>
+${next}
+${detail}`;
+  }
+};
+
+P['track-person'] = {
+  title: 'Correct someone’s details',
+  guard: trackGuard,
+  render: (s, q) => {
+    const p = pickPerson(s, q);
+    const nameAllowed = s.app.stage === 'idv';
+    return `<span class="govuk-caption">Application reference ${esc(s.app.ref)}</span>
+<h1 class="govuk-heading-l">Correct details for ${esc(p.name)}</h1>
+${summaryList([
+  { key: 'Name', value: esc(p.name), actions: nameAllowed ? [{ href: route('track-name', { pid: p.pid }), text: 'Change', vh: 'name' }] : [] },
+  { key: 'Role', value: esc(rolesText(p.roles)), actions: [] },
+  { key: 'Email address', value: esc(p.email), actions: [{ href: route('track-email', { pid: p.pid }), text: 'Change', vh: 'email address' }] },
+  { key: 'Identity verification', value: idvTag(p), actions: [] }
+])}
+${nameAllowed ? '' : `<p class="govuk-body">Signing has started, so you can only change a name by <a class="govuk-link" href="${route('check-answers')}">correcting the application</a>. Everyone who has signed will need to sign again.</p>`}
+<p class="govuk-body"><a class="govuk-link" href="${route('track')}">Return to your application</a></p>`;
+  }
+};
+
+/* Update the answers for one person, then sync the case */
+function setPersonField(s, p, field, value) {
+  p.links.forEach((l) => {
+    if (l === 'applicant') { if (field === 'email') s.applicant.email = value; if (field === 'name' && p.links.length === 1) s.applicant.name = value; return; }
+    const [type, id] = l.split(':');
+    const x = (type === 'pr' ? s.prs : s.transferees).find((y) => y.id === id);
+    if (x) x[field] = value;
+  });
+}
+
+P['track-email'] = {
+  title: 'Change email address',
+  guard: trackGuard,
+  render: (s, q) => {
+    const p = pickPerson(s, q);
+    const err = takeError(s);
+    return `${errorSummary(err)}
+<span class="govuk-caption">${esc(p.name)}</span>
+<form novalidate>
+<div class="govuk-form-group${err ? ' govuk-form-group--error' : ''}">
+  <h1 class="govuk-heading-l"><label class="govuk-label" for="email">What’s the correct email address?</label></h1>
+  <div id="email-hint" class="govuk-hint">${p.idv === 'verified' ? 'We’ll use this to contact them about the application.' : 'We’ll send a new invitation to verify their identity. The link in the old invitation will stop working.'}</div>
+  ${err ? `<p id="email-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${esc(err.msg)}</p>` : ''}
+  <input class="govuk-input${err ? ' govuk-input--error' : ''}" id="email" name="email" type="email" spellcheck="false" autocomplete="off" value="${esc(p.email)}" aria-describedby="email-hint${err ? ' email-error' : ''}">
+</div>
+${button(p.idv === 'verified' ? 'Save email address' : 'Save and send new invitation')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const p = pickPerson(s, q);
+    const v = (fd.get('email') || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { s.formError = { field: 'email', msg: 'Enter an email address in the correct format, like name@example.com' }; q._ok = false; return; }
+    q._ok = true;
+    if (norm(v) === norm(p.email)) { s.flash = 'No changes made'; return; }
+    setPersonField(s, p, 'email', v);
+    applyCorrections(s);
+    s.flash = p.idv === 'verified' ? `Email address updated for ${p.name}` : `Email address updated. We’ve sent a new invitation to ${v}`;
+  },
+  next: (s, q) => (q._ok ? 'track' : route('track-email', { pid: q.pid }).slice(2))
+};
+
+P['track-name'] = {
+  title: 'Change name',
+  guard: trackGuard,
+  render: (s, q) => {
+    const p = pickPerson(s, q);
+    const err = takeError(s);
+    const isPR = p.roles.includes('pr');
+    return `${errorSummary(err)}
+<span class="govuk-caption">${esc(p.name)}</span>
+<form novalidate>
+<div class="govuk-form-group${err ? ' govuk-form-group--error' : ''}">
+  <h1 class="govuk-heading-l"><label class="govuk-label" for="name">What’s their correct full name?</label></h1>
+  <div id="name-hint" class="govuk-hint">${isPR ? 'This must match the name on the grant of probate or letters of administration.' : 'Enter their full name.'}</div>
+  ${err ? `<p id="name-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${esc(err.msg)}</p>` : ''}
+  <input class="govuk-input${err ? ' govuk-input--error' : ''}" id="name" name="name" type="text" spellcheck="false" autocomplete="off" value="${esc(p.name)}" aria-describedby="name-hint${err ? ' name-error' : ''}">
+</div>
+${p.idv === 'verified' ? `<div class="govuk-warning-text"><span class="govuk-warning-text__icon" aria-hidden="true">!</span><strong class="govuk-warning-text__text"><span class="govuk-visually-hidden">Warning</span>${esc(p.name)} has already verified their identity. If you change their name, they’ll need to verify their identity again.</strong></div>` : ''}
+<p class="govuk-body">We’ll update the assent form with the new name.</p>
+${button('Save name')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const p = pickPerson(s, q);
+    const v = (fd.get('name') || '').trim();
+    if (!v) { s.formError = { field: 'name', msg: 'Enter their full name' }; q._ok = false; return; }
+    q._ok = true;
+    if (v === p.name) { s.flash = 'No changes made'; return; }
+    const was = p.idv === 'verified';
+    setPersonField(s, p, 'name', v);
+    if (p.links.includes('applicant') && p.links.length === 1) s.applicant.name = v;
+    applyCorrections(s);
+    s.flash = was ? `Name updated. We’ve asked ${v} to verify their identity again` : `Name updated to ${v}`;
+  },
+  next: (s, q) => (q._ok ? 'track' : route('track-name', { pid: q.pid }).slice(2))
+};
+
+P['track-preferences'] = {
+  title: 'Email preferences',
+  guard: trackGuard,
+  render: (s) => `<form novalidate>
+${radios({ name: 'pref21', legend: 'Do you want an email if someone has not verified their identity after 21 days?',
+    hint: 'We’ll send reminders to them after 7 and 14 days either way. Your application page always shows who still needs to verify.', items: YES_NO, value: s.app.pref21 })}
+${button('Save preference')}</form>`,
+  save: (fd, s) => { s.app.pref21 = fd.get('pref21') || s.app.pref21; s.flash = 'Email preference saved'; },
+  next: () => 'track'
+};
+
+P['track-problem'] = {
+  title: 'Problem reported',
+  guard: trackGuard,
+  render: (s, q) => {
+    const x = s.app.problems.find((y) => y.id === q.id) || s.app.problems.filter((y) => y.open).slice(-1)[0] || s.app.problems.slice(-1)[0];
+    if (!x) return `<h1 class="govuk-heading-l">No problems have been reported</h1><p class="govuk-body"><a class="govuk-link" href="${route('track')}">Return to your application</a></p>`;
+    return `<span class="govuk-caption">Application reference ${esc(s.app.ref)}</span>
+<h1 class="govuk-heading-l">${esc(x.name)} has reported a problem</h1>
+${summaryList([
+  { key: 'Reported on', value: fmtDate(x.day), actions: [] },
+  { key: 'What they told us', value: lines(x.text), actions: [] }
+])}
+<h2 class="govuk-heading-m">What you need to do</h2>
+<p class="govuk-body">Check the information and correct the application if needed.</p>
+<p class="govuk-body">If the assent form changes, every personal representative who has already signed will need to sign again. We’ll email them.</p>
+${x.open ? `<div class="govuk-button-group">
+  ${button('Correct the application', { href: route('check-answers') })}
+  <a class="govuk-link" href="${route('problem-none', { id: x.id })}">The application is correct</a>
+</div>` : `<p class="govuk-body">This problem has been dealt with.</p>`}`;
+  }
+};
+
+/* "The application is correct": nothing changes, ask them to check again */
+P['problem-none'] = {
+  title: 'No changes needed',
+  guard: trackGuard,
+  render: (s, q) => {
+    const x = s.app.problems.find((y) => y.id === q.id);
+    if (x && x.open) {
+      x.open = false;
+      const p = findPerson(s, x.pid);
+      if (p && p.sign === 'problem') { p.sign = 'waiting'; p.signInvDay = s.app.day; p.signRem = []; sendEmail(s.app, p, 'signInvite'); }
+    }
+    return `<h1 class="govuk-heading-l">We’ve asked them to check the application again</h1>
+<p class="govuk-body">No changes were made to the application. We’ve emailed ${x ? esc(x.name) : 'the personal representative'} asking them to check and sign it.</p>
+<p class="govuk-body"><a class="govuk-link" href="${route('track')}">Return to your application</a></p>`;
+  }
+};
+
+/* Reached from Check your answers / Check your assent form after submission */
+P['track-corrected'] = {
+  title: 'Application corrected',
+  guard: trackGuard,
+  back: false,
+  render: (s) => {
+    const r = applyCorrections(s);
+    const msgs = [];
+    if (r.reset && s.app.stage === 'signing') msgs.push('Because the assent form changed after signing had started, every personal representative needs to check and sign it again. We’ve emailed them.');
+    else if (r.reset) msgs.push('Because the assent form changed after signing had started, every personal representative will need to check and sign it again. We’ll email them once everyone has verified their identity.');
+    else if (r.changed && s.app.stage === 'signing') msgs.push('We’ve emailed the personal representatives asking them to check and sign the updated application.');
+    if (r.reverify.length) msgs.push(`${r.reverify.map((p) => esc(p.name)).join(' and ')} must verify their identity again because their name changed. We’ve emailed them.`);
+    const newOnes = r.invited.filter((p) => !r.reverify.includes(p));
+    if (newOnes.length) msgs.push(`We’ve sent an invitation to verify their identity to ${newOnes.map((p) => esc(p.name)).join(' and ')}.`);
+    if (r.removed.length) msgs.push(`${r.removed.map((p) => esc(p.name)).join(' and ')} no longer need${r.removed.length === 1 ? 's' : ''} to do anything.`);
+    const any = r.changed || r.reverify.length || r.invited.length || r.removed.length;
+    return `<h1 class="govuk-heading-l">${any ? 'Your application has been updated' : 'No changes were made'}</h1>
+${msgs.map((m) => `<p class="govuk-body">${m}</p>`).join('')}
+${any && !msgs.length ? '<p class="govuk-body">We’ve updated your assent form.</p>' : ''}
+${button('Return to your application', { href: route('track') })}`;
+  }
+};
+
+/* ---- Review and signing (personal representatives) ----------------- */
+P['sign-start'] = {
+  title: 'Check and sign the application',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const err = takeError(s);
+    return `${errorSummary(err)}
+<span class="govuk-caption">Check and sign a property transfer application</span>
+<form novalidate>
+${refInput(err)}
+${button('Continue')}</form>`;
+  },
+  save: (fd, s, q) => { q._ok = checkRef(fd, s); },
+  next: (s, q) => {
+    const p = pickPerson(s, q, (x) => x.roles.includes('pr') && x.sign !== 'signed');
+    return q._ok ? route('sign-review', { pid: p.pid }).slice(2) : route('sign-start', { pid: p.pid }).slice(2);
+  }
+};
+
+P['sign-review'] = {
+  title: 'Check and sign the application',
+  wide: true,
+  printAS1: true,
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const app = s.app;
+    const p = pickPerson(s, q, (x) => x.roles.includes('pr') && x.sign !== 'signed');
+    const col = (h) => `<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">${h}</div></div>`;
+    if (!p.roles.includes('pr')) return col(`<h1 class="govuk-heading-l">Only personal representatives sign the application</h1><p class="govuk-body">You do not need to sign anything.</p>`);
+    if (app.stage === 'idv') return col(`<h1 class="govuk-heading-l">You cannot sign the application yet</h1>
+<p class="govuk-body">Everyone named in the application must verify their identity first. We’ll email you when the application is ready to sign.</p>`);
+    if (app.stage !== 'signing' || p.sign === 'signed') return col(`<h1 class="govuk-heading-l">You’ve signed the application</h1>
+<p class="govuk-body">You signed it on ${fmtDate(p.signDay != null ? p.signDay : app.sentDay)}. You do not need to do anything else right now.</p>`);
+    const err = takeError(s);
+    const others = prPeople(app).filter((x) => x.pid !== p.pid);
+    return col(`${errorSummary(err)}
+${p.sign === 'again' ? `<div class="govuk-notification-banner" role="region" aria-labelledby="again-title"><div class="govuk-notification-banner__header"><h2 class="govuk-notification-banner__title" id="again-title">Important</h2></div>
+<div class="govuk-notification-banner__content"><p class="govuk-notification-banner__heading">The application has been corrected since you signed it</p><p class="govuk-body">Your earlier signature no longer counts. Check the updated application and sign it again.</p></div></div>` : ''}
+<span class="govuk-caption">Application reference ${esc(app.ref)}</span>
+<h1 class="govuk-heading-l">Check and sign the application</h1>
+<p class="govuk-body">You’re signing as a personal representative of ${esc(eff(s).deceasedName)}. The application was submitted by ${esc(leadApplicant(app).name)}.</p>
+<p class="govuk-body">Check the assent form below carefully. It’s the legal document that transfers the property.</p>
+${SIGNING_AGREEMENT}
+${others.length ? `<p class="govuk-body">Other personal representatives:</p><ul class="govuk-list govuk-list--bullet">${others.map((x) => `<li>${esc(x.name)}: ${x.sign === 'signed' ? 'signed' : x.sign === 'problem' ? 'reported a problem' : 'not signed yet'}</li>`).join('')}</ul>` : ''}`)
+      + `<div class="as1-frame" role="region" aria-label="The AS1 assent form" tabindex="0"><div class="as1-scale">${as1Html(s)}</div></div>`
+      + col(`<form novalidate>
+<div class="govuk-form-group${err ? ' govuk-form-group--error' : ''}">
+  <fieldset class="govuk-fieldset">
+    <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Sign the application</h2></legend>
+    ${err ? `<p id="confirm-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${esc(err.msg)}</p>` : ''}
+    <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+      <div class="govuk-checkboxes__item">
+        <input class="govuk-checkboxes__input" id="confirm" name="confirm" type="checkbox" value="yes">
+        <label class="govuk-label govuk-checkboxes__label" for="confirm">I’ve checked the application and the information is correct. I’m signing it as a personal representative of ${esc(eff(s).deceasedName)}.</label>
+      </div>
+    </div>
+  </fieldset>
+</div>
+${button('Sign the application')}
+</form>
+<p class="govuk-body"><a class="govuk-link" href="${route('report', { pid: p.pid })}">Something is wrong with the application</a></p>`);
+  },
+  after: fitAS1,
+  save: (fd, s, q) => {
+    const p = pickPerson(s, q, (x) => x.roles.includes('pr') && x.sign !== 'signed');
+    q._pid = p.pid;
+    if (fd.get('confirm') !== 'yes') { s.formError = { field: 'confirm', msg: 'Confirm that you’ve checked the application and the information is correct' }; q._ok = false; return; }
+    q._ok = true;
+    signPerson(s, p);
+  },
+  next: (s, q) => (q._ok ? route('signed', { pid: q._pid }) : route('sign-review', { pid: q._pid })).slice(2)
+};
+
+P.signed = {
+  title: 'Application signed',
+  back: false,
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = pickPerson(s, q, (x) => x.sign === 'signed');
+    const left = prPeople(s.app).filter((x) => x.sign !== 'signed');
+    return `<div class="govuk-panel govuk-panel--confirmation">
+  <h1 class="govuk-panel__title">Application signed</h1>
+  <div class="govuk-panel__body">Thank you, ${esc(p.name)}</div>
+</div>
+<h2 class="govuk-heading-m">What happens next</h2>
+${s.app.stage === 'signing'
+    ? `<p class="govuk-body">We’re waiting for ${left.length === 1 ? '1 other personal representative' : left.length + ' other personal representatives'} to sign.</p>
+<p class="govuk-body">When everyone has signed, we’ll send the application to HM Land Registry for processing and email you.</p>
+<p class="govuk-body">If someone finds a mistake and the application is corrected, we’ll ask you to sign it again.</p>`
+    : `<p class="govuk-body">Every personal representative has now signed. We’ve sent the application to HM Land Registry for processing and emailed everyone involved.</p>
+<p class="govuk-body">You do not need to do anything else right now.</p>`}`;
+  }
+};
+
+P.report = {
+  title: 'What’s wrong with the application?',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const err = takeError(s);
+    return `${errorSummary(err)}
+<form novalidate>
+<div class="govuk-form-group${err ? ' govuk-form-group--error' : ''}">
+  <h1 class="govuk-heading-l"><label class="govuk-label" for="problem">What’s wrong with the application?</label></h1>
+  <div id="problem-hint" class="govuk-hint">Tell us what needs correcting, for example a misspelt name or a wrong address. We’ll send this to ${esc(leadApplicant(s.app).name)}, who submitted the application, so they can correct it.</div>
+  ${err ? `<p id="problem-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ${esc(err.msg)}</p>` : ''}
+  <textarea class="govuk-textarea${err ? ' govuk-textarea--error' : ''}" id="problem" name="problem" rows="5" aria-describedby="problem-hint${err ? ' problem-error' : ''}"></textarea>
+</div>
+${button('Report the problem')}</form>`;
+  },
+  save: (fd, s, q) => {
+    const p = pickPerson(s, q, (x) => x.roles.includes('pr') && x.sign !== 'signed');
+    q._pid = p.pid;
+    const t = (fd.get('problem') || '').trim();
+    if (!t) { s.formError = { field: 'problem', msg: 'Tell us what’s wrong with the application' }; q._ok = false; return; }
+    q._ok = true;
+    reportProblem(s, p, t);
+  },
+  next: (s, q) => (q._ok ? route('reported', { pid: q._pid }) : route('report', { pid: q._pid })).slice(2)
+};
+
+P.reported = {
+  title: 'Problem reported',
+  back: false,
+  render: (s) => {
+    if (!s.app) return noApplication();
+    return `<div class="govuk-panel govuk-panel--confirmation"><h1 class="govuk-panel__title">Problem reported</h1></div>
+<h2 class="govuk-heading-m">What happens next</h2>
+<p class="govuk-body">We’ve told ${esc(leadApplicant(s.app).name)}, who submitted the application, so they can check and correct it.</p>
+<p class="govuk-body">If the application changes, we’ll email you asking you to check and sign the updated version. Anyone who has already signed will need to sign again.</p>
+<p class="govuk-body">If no changes are needed, we’ll ask you to check the application again.</p>`;
+  }
+};
+
+
+/* ---- Quick examples for reviewing designs (no setting up needed) ---- */
+// Opens the tracking page with the example from the brief:
+// Jane Smith applied; John Smith and David Brown have verified, Sarah Jones has not.
+P['example-status'] = {
+  title: 'Example tracking page',
+  guard: () => { loadScenario('brief'); return 'track'; },
+  render: () => ''
+};
+
+const EMAIL_EXAMPLES = [
+  ['received', 'applicant', 'Application received', 'Lead applicant', 'When the application is submitted'],
+  ['invite', 'pr', 'Identity verification invitation', 'Everyone who needs to verify their identity, including the applicant', 'When the application is submitted'],
+  ['idvReminder', 'pr', 'Identity verification reminder', 'Anyone who has not verified their identity', '7 and 14 days after their invitation'],
+  ['allVerified', 'applicant', 'All identities verified', 'Lead applicant', 'When everyone has verified their identity'],
+  ['signInvite', 'pr', 'Signing invitation', 'Personal representatives', 'When everyone has verified their identity'],
+  ['signReminder', 'pr', 'Signing reminder', 'Personal representatives who have not signed', '7 and 14 days after the signing invitation'],
+  ['ready', 'pr', 'Application ready for processing', 'Everyone involved', 'When every personal representative has signed'],
+  ['registered', 'transferee', 'Registration complete', 'Transferees', 'When HM Land Registry completes the registration'],
+  ['problem', 'applicant', 'Problem reported (not agreed wording)', 'Lead applicant', 'When a personal representative reports a problem'],
+  ['outstanding', 'applicant', 'Identity still not verified after 21 days (not agreed wording)', 'Lead applicant, if they chose to get this email', '21 days after someone’s invitation']
+];
+// Builds one example email from the example application in the brief,
+// separate from anything you've entered
+function exampleEmail(i) {
+  const ex = scenarioState('brief');
+  submitApplication(ex);
+  const app = ex.app;
+  app.ref = 'AS1-4827-1936'; // same reference on every example email
+  const [tpl, role] = EMAIL_EXAMPLES[i];
+  const p = app.people.find((x) => x.roles.includes(role));
+  const em = { id: 'ex' + i, pid: p.pid, toName: p.name, toEmail: p.email, tpl, day: 0, inv: 1,
+    extra: { reporter: 'Sarah Jones', who: ['Sarah Jones'] } };
+  const c = emailContent(ex, em);
+  // Links inside the example emails go nowhere
+  return { subject: c.subject, body: c.body.replace(/href="#\/[^"]*"/g, 'href="#" onclick="return false"') };
+}
+
+/* List of example emails, laid out like All screens */
+P['example-emails'] = {
+  title: 'Example emails',
+  back: false,
+  render: () => `<h1 class="govuk-heading-l">Example emails</h1>
+<p class="govuk-body">These are the emails people get, in the order they’re usually sent. They use the example application from the brief: Jane Smith applied for John Smith and Sarah Jones (personal representatives) and David Brown (transferee).</p>
+<ul class="ref-index">${EMAIL_EXAMPLES.map(([, , name, to, when], i) => `<li><a href="${route('example-email', { n: i + 1 })}">Email ${i + 1}: ${esc(name)}</a>
+<p>Sent to: ${esc(to)}. ${esc(when)}.</p></li>`).join('')}</ul>`
+};
+
+/* One example email */
+P['example-email'] = {
+  title: 'Example email',
+  back: false,
+  render: (s, q) => {
+    const n = Math.min(Math.max(parseInt(q.n, 10) || 1, 1), EMAIL_EXAMPLES.length);
+    const [, , name, to, when] = EMAIL_EXAMPLES[n - 1];
+    const c = exampleEmail(n - 1);
+    const prev = n > 1 ? `<a class="govuk-link" href="${route('example-email', { n: n - 1 })}">Previous: Email ${n - 1}</a>` : '';
+    const next = n < EMAIL_EXAMPLES.length ? `<a class="govuk-link" href="${route('example-email', { n: n + 1 })}">Next: Email ${n + 1}</a>` : '';
+    return `<p class="govuk-body"><a class="govuk-back-link" href="${route('example-emails')}">All example emails</a></p>
+<span class="govuk-caption">Example email ${n} of ${EMAIL_EXAMPLES.length}</span>
+<h1 class="govuk-heading-l">${esc(name)}</h1>
+${summaryList([
+  { key: 'Sent to', value: esc(to), actions: [] },
+  { key: 'Sent', value: esc(when), actions: [] },
+  { key: 'Subject', value: `<strong>${esc(c.subject)}</strong>`, actions: [] }
+])}
+<div class="govuk-inset-text">${c.body}</div>
+<p class="govuk-body">${[prev, next].filter(Boolean).join(' &nbsp; ')}</p>`;
+  }
+};
+
+/* =====================================================================
+   TESTING CONTROLS — not part of the service. Lets researchers play
+   every person, see their emails and move time forward.
+   ===================================================================== */
+function scenarioState(kind) {
+  const s = blankState();
+  s.elig = { england: 'yes', registered: 'yes', soleOwner: 'yes', grant: 'yes', grantEW: 'yes', whole: 'yes' };
+  s.grantFile = 'example-grant-of-probate-scan.pdf';
+  s.hasTitleNumbers = 'yes';
+  s.paid = true;
+  s.trust = 'joint'; s.guarantee = 'full';
+  if (kind === 'brief') {
+    s.deceasedName = 'Margaret Smith';
+    s.properties = [{ id: 'p-1', address: '12 Example Avenue\nSampleford\nZZ99 5EE' }];
+    s.titles = [{ id: 't-1', propertyId: 'p-1', number: 'XX200001' }];
+    s.prs = [{ id: 'pr-1', name: 'John Smith', email: 'john.smith@example.com' }, { id: 'pr-2', name: 'Sarah Jones', email: 'sarah.jones@example.com' }];
+    s.transferees = [{ id: 'tr-1', name: 'David Brown', address: '4 Sample Close\nTestbury\nZZ99 6FF', additional: '', email: 'david.brown@example.com' }];
+    s.applicant = { name: 'Jane Smith', email: 'jane.smith@example.com', phone: '01632 960456', named: 'no' };
+    s.applicantIs = ['none'];
+  } else if (kind === 'multi') {
+    s.deceasedName = 'Patricia Anne Example';
+    s.properties = [{ id: 'p-1', address: '14 Example Lane\nSampleford\nZZ99 1AA' }, { id: 'p-2', address: 'Land adjoining 14 Example Lane\nSampleford' }];
+    s.titles = [{ id: 't-1', propertyId: 'p-1', number: 'XX100001' }, { id: 't-2', propertyId: 'p-2', number: 'XX100002' }];
+    s.prs = [{ id: 'pr-1', name: 'Ruth Example', email: 'ruth.example@example.com' }, { id: 'pr-2', name: 'Owen Sample', email: 'owen.sample@example.com' }];
+    s.transferees = [
+      { id: 'tr-1', name: 'Ruth Example', address: '22 Sample Road\nTestbury\nZZ99 2BB', additional: '', email: 'ruth.example@example.com' },
+      { id: 'tr-2', name: 'Priya Sample', address: '7 Placeholder Close\nMocksworth\nZZ99 3CC', additional: '', email: 'priya.sample@example.com' }];
+    s.trust = 'common';
+    s.applicant = { name: 'Ruth Example', email: 'ruth.example@example.com', phone: '01632 960123', named: 'yes' };
+    s.applicantIs = ['pr-1', 'tr-1'];
+  } else {
+    // Eight people: a helper plus 3 personal representatives and 4 transferees
+    s.deceasedName = 'Harold James Example';
+    s.properties = [{ id: 'p-1', address: '3 Demo Street\nTestbury\nZZ99 7GG' }, { id: 'p-2', address: 'Garage at rear of 3 Demo Street\nTestbury' }];
+    s.titles = [{ id: 't-1', propertyId: 'p-1', number: 'XX300001' }, { id: 't-2', propertyId: 'p-2', number: 'XX300002' }];
+    s.prs = [
+      { id: 'pr-1', name: 'Alan Example', email: 'alan.example@example.com' },
+      { id: 'pr-2', name: 'Beth Sample', email: 'beth.sample@example.com' },
+      { id: 'pr-3', name: 'Carl Example', email: 'carl.example@example.com' }];
+    s.transferees = [
+      { id: 'tr-1', name: 'Dina Example', address: '1 Mock Road\nSampleford\nZZ99 8HH', additional: '', email: 'dina.example@example.com' },
+      { id: 'tr-2', name: 'Eli Sample', address: '2 Mock Road\nSampleford\nZZ99 8HJ', additional: '', email: 'eli.sample@example.com' },
+      { id: 'tr-3', name: 'Faye Example', address: '3 Mock Road\nSampleford\nZZ99 8HL', additional: '', email: 'faye.example@example.com' },
+      { id: 'tr-4', name: 'Gus Sample', address: '4 Mock Road\nSampleford\nZZ99 8HN', additional: '', email: 'gus.sample@exmaple.com' }];
+    s.trust = 'common';
+    s.applicant = { name: 'Nina Neighbour', email: 'nina.neighbour@example.com', phone: '01632 960789', named: 'no' };
+    s.applicantIs = ['none'];
+  }
+  return s;
+}
+function loadScenario(kind) {
+  const s = scenarioState(kind);
+  submitApplication(s);
+  if (kind === 'brief') {
+    // Matches the example in the brief: Sarah Jones still to verify
+    ['Jane Smith', 'John Smith', 'David Brown'].forEach((n) => verifyPerson(s, s.app.people.find((p) => p.name === n)));
+  }
+  s.app.trackOpen = true;
+  saveState(s);
+}
+
+P.testing = {
+  title: 'Testing controls',
+  back: false,
+  render: (s) => {
+    const app = s.app;
+    const scen = `<h2 class="govuk-heading-m">Start from a scenario</h2>
+<p class="govuk-body">Each scenario submits an application so you can test what happens next. Your current answers will be replaced.</p>
+<ul class="govuk-list">
+  <li><a class="govuk-link" href="#" data-test="scenario" data-kind="brief">Applicant is not named. Jane Smith applies for John Smith and Sarah Jones (personal representatives) and David Brown (transferee). Sarah Jones has not verified yet.</a></li>
+  <li><a class="govuk-link" href="#" data-test="scenario" data-kind="multi">Applicant has more than one role. Ruth Example is a personal representative and a transferee. 2 properties.</a></li>
+  <li><a class="govuk-link" href="#" data-test="scenario" data-kind="eight">Eight people. A neighbour applies for 3 personal representatives and 4 transferees. 2 properties. One email address is wrong (gus.sample@exmaple.com).</a></li>
+</ul>
+<p class="govuk-body">Or fill in the application yourself (or use ‘Load example answers’) and submit it from ‘Check your assent form’.</p>`;
+    if (!app) {
+      return `<span class="govuk-caption">Prototype testing tools – not part of the service</span>
+<h1 class="govuk-heading-l">Testing controls</h1>
+<p class="govuk-body">No application has been submitted yet.</p>
+${scen}`;
+    }
+    const st = STAGE[app.stage];
+    const people = app.people.map((p) => {
+      const n = app.emails.filter((m) => m.pid === p.pid).length;
+      const acts = [`<a class="govuk-link" href="${route('inbox', { pid: p.pid })}">View emails (${n})</a>`];
+      if (app.stage === 'idv' && p.idv !== 'verified') {
+        acts.push(`<a class="govuk-link" href="${route('verify', { pid: p.pid, inv: p.inv })}">Open their verification link</a>`);
+        acts.push(`<a class="govuk-link" href="#" data-test="verify" data-pid="${p.pid}">Simulate identity verified</a>`);
+      }
+      if (app.stage === 'signing' && p.roles.includes('pr') && p.sign !== 'signed') {
+        acts.push(`<a class="govuk-link" href="${route('sign-start', { pid: p.pid })}">Open their signing link</a>`);
+        acts.push(`<a class="govuk-link" href="#" data-test="sign" data-pid="${p.pid}">Simulate signing</a>`);
+        if (p.sign !== 'problem') acts.push(`<a class="govuk-link" href="#" data-test="report" data-pid="${p.pid}">Simulate reporting a problem</a>`);
+      }
+      if (p.roles.includes('applicant')) acts.push(`<a class="govuk-link" href="#" data-test="track">Open the tracking page as the lead applicant</a>`);
+      return `<h3 class="govuk-heading-s">${esc(p.name)}</h3>
+${summaryList([
+  { key: 'Role', value: esc(rolesText(p.roles)), actions: [] },
+  { key: 'Email address', value: esc(p.email), actions: [] },
+  { key: 'Identity', value: idvTag(p), actions: [] },
+  ...(p.roles.includes('pr') ? [{ key: 'Signing', value: signTag(p), actions: [] }] : [])
+])}
+<ul class="govuk-list">${acts.map((a) => `<li>${a}</li>`).join('')}</ul>`;
+    }).join('');
+    return `<span class="govuk-caption">Prototype testing tools – not part of the service</span>
+<h1 class="govuk-heading-l">Testing controls</h1>
+${summaryList([
+  { key: 'Application reference', value: esc(app.ref), actions: [] },
+  { key: 'Stage', value: statusTag(st.text, st.colour), actions: [] },
+  { key: 'Date in the prototype', value: `${fmtDate(app.day)} (${app.day} day${app.day === 1 ? '' : 's'} after submitting)`, actions: [] },
+  { key: 'Emails sent', value: `<a class="govuk-link" href="${route('inbox')}">${app.emails.length} emails</a>`, actions: [] }
+])}
+<h2 class="govuk-heading-m">Move time forward</h2>
+<p class="govuk-body">Anyone who has not responded gets reminders after 7 and 14 days. If the lead applicant chose it, they also get an email after 21 days.</p>
+<div class="govuk-button-group">
+  <button type="button" class="govuk-button govuk-button--secondary" data-test="days" data-n="1">Move forward 1 day</button>
+  <button type="button" class="govuk-button govuk-button--secondary" data-test="days" data-n="7">Move forward 7 days</button>
+</div>
+${app.stage === 'processing' ? `<h2 class="govuk-heading-m">Processing</h2><p class="govuk-body">The application is with HM Land Registry.</p><button type="button" class="govuk-button govuk-button--secondary" data-test="complete">Complete the registration</button>` : ''}
+<h2 class="govuk-heading-m">People</h2>
+${people}
+<h2 class="govuk-heading-m">Correct the application</h2>
+<p class="govuk-body"><a class="govuk-link" href="#" data-test="correct">Open Check your answers as the lead applicant</a></p>
+${scen}`;
+  },
+  after: () => {
+    document.querySelectorAll('[data-test]').forEach((el) => el.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const s = loadState();
+      const d = el.dataset;
+      if (d.test === 'scenario') { loadScenario(d.kind); s.flash = null; render(); window.scrollTo(0, 0); return; }
+      const p = findPerson(s, d.pid);
+      if (d.test === 'verify') verifyPerson(s, p);
+      if (d.test === 'sign') signPerson(s, p);
+      if (d.test === 'report') reportProblem(s, p, 'The spelling of the transferee’s surname is wrong.');
+      if (d.test === 'days') advanceDays(s, Number(d.n));
+      if (d.test === 'complete') completeRegistration(s);
+      if (d.test === 'track') { s.app.trackOpen = true; saveState(s); go('track'); return; }
+      if (d.test === 'correct') { s.app.trackOpen = true; saveState(s); go('check-answers'); return; }
+      saveState(s); render();
+    }));
+  }
+};
+
+P.inbox = {
+  title: 'Simulated emails',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const p = findPerson(s, q.pid);
+    const list = s.app.emails.filter((m) => !p || m.pid === p.pid).slice().reverse();
+    return `<span class="govuk-caption">Prototype testing tools – not part of the service</span>
+<h1 class="govuk-heading-l">${p ? `Emails sent to ${esc(p.name)}` : 'All emails sent'}</h1>
+${list.length ? `<table class="govuk-table">
+  <thead><tr><th scope="col">Date</th>${p ? '' : '<th scope="col">To</th>'}<th scope="col">Subject</th></tr></thead>
+  <tbody>${list.map((m) => `<tr><td>${fmtDate(m.day)}</td>${p ? '' : `<td>${esc(m.toName)}</td>`}<td><a class="govuk-link" href="${route('email', { id: m.id })}">${esc(emailContent(s, m).subject)}</a></td></tr>`).join('')}</tbody>
+</table>` : `<p class="govuk-body">No emails yet.</p>`}
+<p class="govuk-body"><a class="govuk-link" href="${route('testing')}">Back to testing controls</a></p>`;
+  }
+};
+
+P.email = {
+  title: 'Email',
+  render: (s, q) => {
+    if (!s.app) return noApplication();
+    const m = s.app.emails.find((x) => x.id === q.id);
+    if (!m) return `<h1 class="govuk-heading-l">Email not found</h1>`;
+    const p = findPerson(s, m.pid);
+    const c = emailContent(s, m);
+    const stale = p && ['invite', 'idvReminder'].includes(m.tpl) && m.inv < p.inv;
+    return `<span class="govuk-caption">Simulated email – prototype only</span>
+<h1 class="govuk-heading-l">${esc(c.subject)}</h1>
+${summaryList([
+  { key: 'From', value: 'HM Land Registry', actions: [] },
+  { key: 'To', value: `${esc(m.toName)} (${esc(m.toEmail)})`, actions: [] },
+  { key: 'Sent', value: fmtDate(m.day), actions: [] }
+])}
+${stale ? `<div class="govuk-inset-text">Testing note: this invitation was replaced because the email address changed. Its link no longer works.</div>` : ''}
+<hr class="govuk-section-break">
+${c.body}
+<hr class="govuk-section-break">
+<p class="govuk-body"><a class="govuk-link" href="${route('inbox', { pid: m.pid })}">Other emails to ${esc(m.toName)}</a> &nbsp; <a class="govuk-link" href="${route('testing')}">Testing controls</a></p>`;
+  }
+};
+
+
 /* ---------------------------------------------------------------------
    ROUTER
    --------------------------------------------------------------------- */
@@ -1722,6 +3022,7 @@ const SERVICE_NAME = 'Apply to transfer property to a beneficiary';
 
 /* One entry per screen. The All screens index is built from this. */
 const SCREENS = [
+  ['--', 'Application'],
   ['start', 'Start page'],
   ['q-england', 'Is the property in England or Wales?'], ['out-england', 'You cannot use this form (not in England or Wales)'],
   ['q-registered', 'Registered property or land'], ['out-registered', 'You cannot use this form (not registered)'],
@@ -1738,8 +3039,24 @@ const SCREENS = [
   ['trust', 'Declaration of trust'], ['guarantee', 'Title guarantees'], ['provisions', 'Additional provisions (optional)'],
   ['pr-name', 'Personal representative details'], ['pr-email', 'Personal representative’s email address'], ['pr-check', 'Check the personal representative’s details'],
   ['your-name', 'Your details'], ['your-email', 'What’s your email address?'], ['your-phone', 'What’s your phone number?'], ['named-on-grant', 'Are you named on the grant of probate or letters of administration?'],
-  ['identity', 'Identity verification'],
-  ['check-as1', 'Check your assent form'], ['check-answers', 'Check your answers'],
+  ['who-are-you', 'Are you one of the people named in this application?'],
+  ['identity', 'Check who needs to verify their identity'],
+  ['check-as1', 'Check your assent form (submit application)'], ['check-answers', 'Check your answers'],
+  ['submitted', 'Application submitted'],
+  ['--', 'Identity verification (from the invitation email)'],
+  ['verify', 'Enter your application reference'], ['verify-intro', 'Verify your identity'], ['onelogin', 'GOV.UK One Login (simulated)'],
+  ['verify-done', 'Identity verified'], ['cannot-verify', 'If you cannot verify your identity online'],
+  ['--', 'Tracking (lead applicant)'],
+  ['track-start', 'Check your application’s progress'], ['track', 'Your application (tracking page)'],
+  ['track-person', 'Correct someone’s details'], ['track-email', 'Change email address'], ['track-name', 'Change name'],
+  ['track-preferences', 'Email preferences'], ['track-problem', 'Problem reported'], ['track-corrected', 'Application updated'],
+  ['--', 'Review and signing (personal representatives)'],
+  ['sign-start', 'Check and sign: enter your application reference'], ['sign-review', 'Check and sign the application'], ['signed', 'Application signed'],
+  ['report', 'What’s wrong with the application?'], ['reported', 'Problem reported'],
+  ['--', 'Examples and testing (not part of the service)'],
+  ['example-status', 'Example tracking page (some people verified, one waiting)'], ['example-emails', 'Example emails (list)'], ['example-email', 'Example email'],
+  ['testing', 'Testing controls (play through the whole journey)'], ['inbox', 'Simulated emails'],
+  ['--', 'Previous paper route (no longer in the journey)'],
   ['print', 'Print your assent form'], ['sign', 'Print and sign'], ['send', 'Send the application to HM Land Registry']
 ];
 
@@ -1747,7 +3064,7 @@ P['all-screens'] = {
   title: 'All screens',
   back: false,
   render: () => `<h1 class="govuk-heading-l">All screens</h1>
-<ul class="ref-index">${SCREENS.map(([k, t]) => `<li><a href="#/${k}">${esc(t)}</a></li>`).join('')}</ul>
+${SCREENS.reduce((h, [k, t], i) => h + (k === '--' ? `${i ? '</ul>' : ''}<h2 class="govuk-heading-m">${esc(t)}</h2><ul class="ref-index">` : `<li><a href="#/${k}">${esc(t)}</a></li>`), '')}</ul>
 <button type="button" class="govuk-button govuk-button--secondary" id="reset-all">Clear all answers</button>`,
   after: () => {
     document.getElementById('reset-all').addEventListener('click', () => { resetState(); go('start'); });
@@ -1762,7 +3079,9 @@ function renderChrome(inner, page) {
     + '<div class="govuk-phase-banner"><div class="govuk-phase-banner__wrapper">'
     + '<span class="govuk-phase-banner__tag">Prototype</span><span>This is not a real service.</span>'
     + '<span class="phase-actions"><a href="#/all-screens">All screens</a>'
-    + '<a href="#" id="load-example">Load example answers</a></span></div></div>'
+    + '<a href="#" id="load-example">Load example answers</a>'
+    + '<a href="#/example-status">Example tracking page</a>'
+    + '<a href="#/example-emails">Example emails</a></span></div></div>'
     + '<div class="govuk-width-container"><main class="govuk-main-wrapper" id="main" tabindex="-1">'
     + (page.back === false ? '' : '<a href="#" class="govuk-back-link" id="back-link">Back</a>')
     + (page.wide ? inner : '<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">' + inner + '</div></div>')
@@ -1792,7 +3111,7 @@ function render() {
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const st = loadState();
-      if (form.dataset.action === 'idv') { st.idvComplete = true; saveState(st); render(); return; }
+      if (form.dataset.action === 'submit') { submitApplication(st); saveState(st); go('submitted'); return; }
       if (!page.next) return;
       const fd = new FormData(form);
       page.save && page.save(fd, st, q);
@@ -1810,6 +3129,13 @@ function render() {
         if (/check-answers/.test(q.return)) st.as1Changed = true;
       }
       saveState(st);
+      if ('#/' + nxt.replace(/^#?\/?/, '') === location.hash) {
+        // Same page again (for example, an error to show): re-render in place
+        render();
+        const es = document.querySelector('.govuk-error-summary');
+        if (es) { es.setAttribute('tabindex', '-1'); es.focus(); }
+        return;
+      }
       go(nxt);
     });
   });
